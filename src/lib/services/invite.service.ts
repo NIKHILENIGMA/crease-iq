@@ -1,7 +1,7 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { db } from '@/db';
-import { member, playerClaimTokens, playerProfiles, teamInviteLinks } from '@/db/schema';
+import { member, playerProfiles, teamInviteLinks, user } from '@/db/schema';
 import { AppError } from '@/lib/http/envelope';
 import { isValidTeamRole, requireTeamRole } from '@/lib/services/team.service';
 import type { CreatedInviteDto, CreateInviteInput, TeamRole } from '@/lib/validators/teams';
@@ -23,7 +23,7 @@ export function computeInviteExpiry(now: Date = new Date()): Date {
 export async function createInvite(
   teamId: string,
   callerUserId: string,
-  input: CreateInviteInput,
+  _input: CreateInviteInput,
 ): Promise<CreatedInviteDto> {
   await requireTeamRole(teamId, callerUserId, ['coach']);
 
@@ -32,142 +32,26 @@ export async function createInvite(
   const expiresAt = computeInviteExpiry();
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
 
-  if (input.type === 'team_join') {
-    await db.insert(teamInviteLinks).values({
-      teamId,
-      tokenHash,
-      createdBy: callerUserId,
-      expiresAt,
-    });
-
-    return {
-      inviteUrl: `${appUrl}/join?token=${rawToken}`,
-      expiresAt: expiresAt.toISOString(),
-      type: 'team_join',
-    };
-  }
-
-  const profileId = input.playerProfileId;
-  if (!profileId) {
-    throw new AppError('VALIDATION_ERROR', 'playerProfileId is required for player_claim', 400);
-  }
-
-  const profileRows = await db
-    .select({ id: playerProfiles.id, userId: playerProfiles.userId })
-    .from(playerProfiles)
-    .where(and(eq(playerProfiles.id, profileId), eq(playerProfiles.teamId, teamId)))
-    .limit(1);
-
-  const profile = profileRows[0];
-  if (!profile) {
-    throw new AppError('NOT_FOUND', 'Player profile not found in this team', 404);
-  }
-  if (profile.userId !== null) {
-    throw new AppError('CONFLICT', 'Player profile has already been claimed', 409);
-  }
-
-  await db.insert(playerClaimTokens).values({
-    playerProfileId: profileId,
+  await db.insert(teamInviteLinks).values({
+    teamId,
     tokenHash,
+    createdBy: callerUserId,
     expiresAt,
   });
 
   return {
     inviteUrl: `${appUrl}/join?token=${rawToken}`,
     expiresAt: expiresAt.toISOString(),
-    type: 'player_claim',
+    type: 'team_join',
   };
 }
 
 export async function acceptInvite(
   userId: string,
   rawToken: string,
-): Promise<{ teamId: string; role: TeamRole; claimedProfileId?: string }> {
+): Promise<{ teamId: string; role: TeamRole }> {
   const tokenHash = hashInviteToken(rawToken);
   const now = new Date();
-
-  const claimRows = await db
-    .select({
-      id: playerClaimTokens.id,
-      playerProfileId: playerClaimTokens.playerProfileId,
-      expiresAt: playerClaimTokens.expiresAt,
-      usedAt: playerClaimTokens.usedAt,
-    })
-    .from(playerClaimTokens)
-    .where(eq(playerClaimTokens.tokenHash, tokenHash))
-    .limit(1);
-
-  const claimToken = claimRows[0];
-  if (claimToken) {
-    if (claimToken.usedAt !== null) {
-      throw new AppError('CONFLICT', 'This claim link has already been used', 409);
-    }
-    if (isTokenExpired(claimToken.expiresAt, now)) {
-      throw new AppError('GONE', 'This claim link has expired', 410);
-    }
-
-    const updatedTokens = await db
-      .update(playerClaimTokens)
-      .set({ usedAt: now })
-      .where(and(eq(playerClaimTokens.id, claimToken.id), isNull(playerClaimTokens.usedAt)))
-      .returning({ id: playerClaimTokens.id });
-
-    if (updatedTokens.length === 0) {
-      throw new AppError('CONFLICT', 'This claim link has already been used', 409);
-    }
-
-    const profileRows = await db
-      .select({
-        id: playerProfiles.id,
-        teamId: playerProfiles.teamId,
-        userId: playerProfiles.userId,
-      })
-      .from(playerProfiles)
-      .where(eq(playerProfiles.id, claimToken.playerProfileId))
-      .limit(1);
-
-    const profile = profileRows[0];
-    if (!profile) {
-      throw new AppError('NOT_FOUND', 'Player profile not found', 404);
-    }
-    if (profile.userId !== null && profile.userId !== userId) {
-      throw new AppError('CONFLICT', 'Player profile has already been claimed', 409);
-    }
-
-    const existingMembership = await db
-      .select({ role: member.role })
-      .from(member)
-      .where(and(eq(member.organizationId, profile.teamId), eq(member.userId, userId)))
-      .limit(1);
-
-    if (existingMembership.length === 0) {
-      await db.batch([
-        db
-          .update(playerProfiles)
-          .set({ userId, updatedAt: now })
-          .where(eq(playerProfiles.id, profile.id)),
-        db.insert(member).values({
-          id: randomUUID(),
-          organizationId: profile.teamId,
-          userId,
-          role: 'player',
-        }),
-      ]);
-      return { teamId: profile.teamId, role: 'player', claimedProfileId: profile.id };
-    }
-
-    await db
-      .update(playerProfiles)
-      .set({ userId, updatedAt: now })
-      .where(eq(playerProfiles.id, profile.id));
-
-    const existingRole = existingMembership[0]?.role ?? 'player';
-    return {
-      teamId: profile.teamId,
-      role: isValidTeamRole(existingRole) ? existingRole : 'player',
-      claimedProfileId: profile.id,
-    };
-  }
 
   const inviteRows = await db
     .select({
@@ -211,6 +95,26 @@ export async function acceptInvite(
     userId,
     role: 'player',
   });
+
+  const existingProfile = await db
+    .select({ id: playerProfiles.id })
+    .from(playerProfiles)
+    .where(and(eq(playerProfiles.teamId, invite.teamId), eq(playerProfiles.userId, userId)))
+    .limit(1);
+
+  if (existingProfile.length === 0) {
+    const userRows = await db
+      .select({ name: user.name })
+      .from(user)
+      .where(eq(user.id, userId))
+      .limit(1);
+
+    await db.insert(playerProfiles).values({
+      teamId: invite.teamId,
+      userId,
+      displayName: userRows[0]?.name ?? 'Player',
+    });
+  }
 
   return { teamId: invite.teamId, role: 'player' };
 }

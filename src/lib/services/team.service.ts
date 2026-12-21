@@ -5,7 +5,6 @@ import { member, organization, playerProfiles, user } from '@/db/schema';
 import { AppError } from '@/lib/http/envelope';
 import type {
   CloudinarySignatureDto,
-  CreatePlayerInput,
   CreateTeamInput,
   PlayerProfileDto,
   TeamMemberDto,
@@ -66,20 +65,30 @@ export async function createTeam(userId: string, input: CreateTeamInput): Promis
   const slug = toSlug(input.name);
   const logoUrl = input.logoUrl ?? null;
 
-  await db.batch([
-    db.insert(organization).values({
-      id: teamId,
-      name: input.name,
-      slug,
-      logo: logoUrl,
-    }),
-    db.insert(member).values({
-      id: memberId,
-      organizationId: teamId,
-      userId,
-      role: 'coach',
-    }),
-  ]);
+  await db.insert(organization).values({
+    id: teamId,
+    name: input.name,
+    slug,
+    logo: logoUrl,
+  });
+  await db.insert(member).values({
+    id: memberId,
+    organizationId: teamId,
+    userId,
+    role: 'coach',
+  });
+
+  const userRows = await db
+    .select({ name: user.name })
+    .from(user)
+    .where(eq(user.id, userId))
+    .limit(1);
+
+  await db.insert(playerProfiles).values({
+    teamId,
+    userId,
+    displayName: userRows[0]?.name ?? 'Coach',
+  });
 
   return {
     teamId,
@@ -161,36 +170,6 @@ export async function getTeamRoster(
   }));
 
   return { role: callerRole, players, members };
-}
-
-export async function createPlayerProfile(
-  teamId: string,
-  callerUserId: string,
-  input: CreatePlayerInput,
-): Promise<PlayerProfileDto> {
-  await requireTeamRole(teamId, callerUserId, ['coach']);
-
-  const inserted = await db
-    .insert(playerProfiles)
-    .values({
-      teamId,
-      displayName: input.displayName,
-      jerseyNumber: input.jerseyNumber ?? null,
-      battingStyle: input.battingStyle ?? null,
-      bowlingStyle: input.bowlingStyle ?? null,
-    })
-    .returning({
-      id: playerProfiles.id,
-      teamId: playerProfiles.teamId,
-      userId: playerProfiles.userId,
-      displayName: playerProfiles.displayName,
-      jerseyNumber: playerProfiles.jerseyNumber,
-      battingStyle: playerProfiles.battingStyle,
-      bowlingStyle: playerProfiles.bowlingStyle,
-      isActive: playerProfiles.isActive,
-    });
-
-  return inserted[0];
 }
 
 export async function updateMemberRole(

@@ -13,7 +13,6 @@ import type {
   CloudinarySignatureDto,
   CreatedInviteDto,
   CreateInviteInput,
-  CreatePlayerInput,
   CreateTeamInput,
   LogoSignatureInput,
   PlayerProfileDto,
@@ -75,20 +74,6 @@ export function useTeamRosterQuery(teamId: string) {
     queryKey: teamKeys.roster(teamId),
     queryFn: () => apiFetch<TeamRosterResponse>(`/api/v1/teams/${teamId}/players`),
     enabled: Boolean(teamId),
-  });
-}
-
-export function useCreatePlayerMutation(teamId: string) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (input: CreatePlayerInput) =>
-      apiFetch<PlayerProfileDto>(`/api/v1/teams/${teamId}/players`, {
-        method: 'POST',
-        body: JSON.stringify(input),
-      }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: teamKeys.roster(teamId) });
-    },
   });
 }
 

@@ -59,18 +59,15 @@ describe('Invite & claim token helpers', () => {
 });
 
 describe('Team & invite Zod schemas', () => {
-  it('requires playerProfileId when type is player_claim', () => {
-    const missingProfile = createInviteSchema.safeParse({ type: 'player_claim' });
-    expect(missingProfile.success).toBe(false);
-
-    const validClaim = createInviteSchema.safeParse({
-      type: 'player_claim',
-      playerProfileId: '550e8400-e29b-41d4-a716-446655440000',
-    });
-    expect(validClaim.success).toBe(true);
+  it('validates team_join invite creation payload', () => {
+    const defaultJoin = createInviteSchema.safeParse({});
+    expect(defaultJoin.success).toBe(true);
 
     const validJoin = createInviteSchema.safeParse({ type: 'team_join' });
     expect(validJoin.success).toBe(true);
+
+    const invalidType = createInviteSchema.safeParse({ type: 'unknown' });
+    expect(invalidType.success).toBe(false);
   });
 
   it('validates team creation and invite acceptance payloads', () => {

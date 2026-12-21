@@ -1,10 +1,9 @@
 'use client';
 
-import { type FormEvent, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   useCreateInviteMutation,
-  useCreatePlayerMutation,
   useTeamRosterQuery,
   useUpdateMemberRoleMutation,
 } from '@/hooks/use-teams';
@@ -13,44 +12,17 @@ import type { TeamRole } from '@/lib/validators/teams';
 
 export function RosterManager({ teamId }: { teamId: string }) {
   const { data, isLoading, isError, error } = useTeamRosterQuery(teamId);
-  const createPlayer = useCreatePlayerMutation(teamId);
   const createInvite = useCreateInviteMutation(teamId);
   const updateRole = useUpdateMemberRoleMutation(teamId);
 
-  const [displayName, setDisplayName] = useState('');
-  const [jerseyNumber, setJerseyNumber] = useState('');
-  const [battingStyle, setBattingStyle] = useState('');
-  const [bowlingStyle, setBowlingStyle] = useState('');
   const [actionError, setActionError] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState<string | null>(null);
 
-  async function handleAddPlayer(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setActionError(null);
-    try {
-      await createPlayer.mutateAsync({
-        displayName,
-        jerseyNumber: jerseyNumber ? Number(jerseyNumber) : undefined,
-        battingStyle: battingStyle || undefined,
-        bowlingStyle: bowlingStyle || undefined,
-      });
-      setDisplayName('');
-      setJerseyNumber('');
-      setBattingStyle('');
-      setBowlingStyle('');
-    } catch (err) {
-      setActionError(err instanceof ApiClientError ? err.message : 'Unable to add player');
-    }
-  }
-
-  async function handleGenerateInvite(
-    type: 'team_join' | 'player_claim',
-    playerProfileId?: string,
-  ) {
+  async function handleGenerateInvite() {
     setActionError(null);
     setCopiedLink(null);
     try {
-      const invite = await createInvite.mutateAsync({ type, playerProfileId });
+      const invite = await createInvite.mutateAsync({ type: 'team_join' });
       setCopiedLink(invite.inviteUrl);
       if (typeof navigator !== 'undefined' && navigator.clipboard) {
         await navigator.clipboard.writeText(invite.inviteUrl).catch(() => undefined);
@@ -112,68 +84,21 @@ export function RosterManager({ teamId }: { teamId: string }) {
       ) : null}
 
       {isCoach ? (
-        <section className="grid gap-4 lg:grid-cols-2">
-          <form
-            onSubmit={handleAddPlayer}
-            className="space-y-3 rounded-xl border bg-card p-5 shadow-sm"
-          >
-            <h2 className="text-base font-semibold">Add player profile</h2>
-            <input
-              type="text"
-              required
-              minLength={2}
-              value={displayName}
-              onChange={(e) => setDisplayName(e.target.value)}
-              placeholder="Player full name"
-              className="w-full rounded-md border bg-background px-3 py-2 text-sm"
-            />
-            <div className="grid grid-cols-3 gap-2">
-              <input
-                type="number"
-                min={0}
-                max={999}
-                value={jerseyNumber}
-                onChange={(e) => setJerseyNumber(e.target.value)}
-                placeholder="Jersey #"
-                className="rounded-md border bg-background px-3 py-2 text-sm"
-              />
-              <input
-                type="text"
-                value={battingStyle}
-                onChange={(e) => setBattingStyle(e.target.value)}
-                placeholder="Bat (RHB)"
-                className="rounded-md border bg-background px-3 py-2 text-sm"
-              />
-              <input
-                type="text"
-                value={bowlingStyle}
-                onChange={(e) => setBowlingStyle(e.target.value)}
-                placeholder="Bowl (RAM)"
-                className="rounded-md border bg-background px-3 py-2 text-sm"
-              />
-            </div>
-            <Button type="submit" disabled={createPlayer.isPending}>
-              {createPlayer.isPending ? 'Adding...' : 'Add player'}
-            </Button>
-          </form>
-
-          <div className="flex flex-col justify-between rounded-xl border bg-card p-5 shadow-sm">
-            <div>
-              <h2 className="text-base font-semibold">Team join link</h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Share a 7-day invite link so players can join your squad with the default Player
-                role.
-              </p>
-            </div>
-            <Button
-              variant="outline"
-              className="mt-4 w-full sm:w-auto"
-              onClick={() => handleGenerateInvite('team_join')}
-              disabled={createInvite.isPending}
-            >
-              {createInvite.isPending ? 'Generating...' : 'Generate 7-day join link'}
-            </Button>
+        <section className="flex flex-col justify-between gap-4 rounded-xl border bg-card p-5 shadow-sm sm:flex-row sm:items-center">
+          <div>
+            <h2 className="text-base font-semibold">Invite players to this team</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Share a 7-day join link so players can sign up and join your squad automatically.
+            </p>
           </div>
+          <Button
+            variant="outline"
+            className="w-full shrink-0 sm:w-auto"
+            onClick={handleGenerateInvite}
+            disabled={createInvite.isPending}
+          >
+            {createInvite.isPending ? 'Generating...' : 'Generate 7-day join link'}
+          </Button>
         </section>
       ) : null}
 
@@ -181,7 +106,7 @@ export function RosterManager({ teamId }: { teamId: string }) {
         <h2 className="text-lg font-semibold">Squad Roster ({data.players.length})</h2>
         {data.players.length === 0 ? (
           <div className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-            No players added yet.
+            No squad members yet. Share a team join link above to invite players.
           </div>
         ) : (
           <div className="divide-y rounded-xl border bg-card">
@@ -197,21 +122,9 @@ export function RosterManager({ teamId }: { teamId: string }) {
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {[player.battingStyle, player.bowlingStyle].filter(Boolean).join(' · ') ||
-                      'Style not set'}
-                    {' · '}
-                    {player.userId ? 'Claimed account' : 'Unclaimed profile'}
+                      'Squad member'}
                   </p>
                 </div>
-                {isCoach && !player.userId ? (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleGenerateInvite('player_claim', player.id)}
-                    disabled={createInvite.isPending}
-                  >
-                    Create claim link
-                  </Button>
-                ) : null}
               </div>
             ))}
           </div>

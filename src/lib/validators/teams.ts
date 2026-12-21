@@ -13,30 +13,12 @@ export const createTeamSchema = z.object({
 });
 export type CreateTeamInput = z.infer<typeof createTeamSchema>;
 
-export const createPlayerSchema = z.object({
-  displayName: z
-    .string()
-    .trim()
-    .min(2, 'Player name must be at least 2 characters')
-    .max(80, 'Player name must be at most 80 characters'),
-  jerseyNumber: z.number().int().min(0).max(999).optional(),
-  battingStyle: z.string().trim().min(1).max(40).optional(),
-  bowlingStyle: z.string().trim().min(1).max(40).optional(),
-});
-export type CreatePlayerInput = z.infer<typeof createPlayerSchema>;
-
-export const inviteTypeSchema = z.enum(['team_join', 'player_claim']);
+export const inviteTypeSchema = z.enum(['team_join']);
 export type InviteType = z.infer<typeof inviteTypeSchema>;
 
-export const createInviteSchema = z
-  .object({
-    type: inviteTypeSchema,
-    playerProfileId: z.uuid('Invalid player profile ID').optional(),
-  })
-  .refine((value) => value.type !== 'player_claim' || Boolean(value.playerProfileId), {
-    message: 'playerProfileId is required when type is player_claim',
-    path: ['playerProfileId'],
-  });
+export const createInviteSchema = z.object({
+  type: inviteTypeSchema.default('team_join'),
+});
 export type CreateInviteInput = z.infer<typeof createInviteSchema>;
 
 export const acceptInviteSchema = z.object({
