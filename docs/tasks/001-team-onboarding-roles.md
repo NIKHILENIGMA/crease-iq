@@ -53,7 +53,7 @@ Coaches can sign up with email and password, create one or multiple isolated cri
 | `TASK-02` | Contracts | Team, Player, Invite & Upload Zod Schemas | `COMPLETED` |
 | `TASK-03` | Services | Better Auth Email Wiring, Team/Roster Services & Cloudinary Signer | `COMPLETED` |
 | `TASK-04` | API Routes | Auth Catch-All & `/api/v1/teams/*` Endpoints | `COMPLETED` |
-| `TASK-05` | Client State | Auth Client, Typed API Fetcher & Team/Roster Query Hooks | `TO_DO` |
+| `TASK-05` | Client State | Auth Client, Typed API Fetcher & Team/Roster Query Hooks | `COMPLETED` |
 | `TASK-06` | UI Views | Auth Pages, Team Switcher, Roster/Role Manager & Join Flow | `TO_DO` |
 | `TASK-07` | Verification | Dedicated Unit Tests (Roles, Claim Links) & Build Check | `TO_DO` |
 
@@ -111,7 +111,7 @@ Coaches can sign up with email and password, create one or multiple isolated cri
   - `src/hooks/use-teams.ts`
 - **Goal:** Create the Better Auth React client, typed fetch wrapper, TanStack Query provider/hooks for listing teams, creating teams/players, generating invites, and updating member roles.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-06` [UI Views]: Auth Pages, Team Switcher, Roster/Role Manager & Join Flow
 - **Spec Ref:** [`docs/PRD.md`](../PRD.md) *(FEAT-01)*, [`docs/api/teams.md`](../api/teams.md)
