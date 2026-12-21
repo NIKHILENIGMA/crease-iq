@@ -1,0 +1,24 @@
+# Project Agent Instructions (`AGENTS.md`)
+
+## 1. Source-of-Truth Specifications
+- **Product Requirements:** [`docs/PRD.md`](./docs/PRD.md)
+- **System Architecture & Stack Matrix:** [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md)
+- **Data Model & Schemas:** [`docs/SCHEMA_MODEL.md`](./docs/SCHEMA_MODEL.md)
+- **API Contracts:** [`docs/api/README.md`](./docs/api/README.md)
+- **Master Slice & Task Index:** [`docs/tasks/README.md`](./docs/tasks/README.md)
+
+## 2. Mandatory Engineering Rules (`docs/rules/`)
+Agents must read and obey all files in `docs/rules/` before modifying code:
+- [`docs/rules/code-standards.md`](./docs/rules/code-standards.md)
+- [`docs/rules/testing-integrity.md`](./docs/rules/testing-integrity.md)
+
+## 3. Workspace Verification Commands
+- **Typecheck:** `pnpm typecheck`
+- **Lint:** `pnpm lint`
+- **Unit / Integration Tests:** `pnpm test`
+- **Build:** `pnpm build`
+
+## 4. Implementation Discipline
+- Execute strictly **one microtask (`TASK-XX`) at a time** from the active `docs/tasks/00X-<slug>.md` slice.
+- Never touch more than the **1–3 target files** declared in `TASK-XX` without following the 4th-File Deviation Protocol.
+- Never commit without explicit developer approval.

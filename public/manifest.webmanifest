@@ -1,0 +1,10 @@
+{
+  "name": "Cricket Performance Tracker",
+  "short_name": "CricketTracker",
+  "description": "Mobile-first cricket live scorer and team performance analytics",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#09090b",
+  "icons": []
+}
