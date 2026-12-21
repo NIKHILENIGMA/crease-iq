@@ -50,7 +50,7 @@ Coaches can sign up with email and password, create one or multiple isolated cri
 | Task | Layer | Title | Status |
 |---|---|---|---|
 | `TASK-01` | Data Layer | Auth, Team, Player Profile & Invite Schema + Migration | `COMPLETED` |
-| `TASK-02` | Contracts | Team, Player, Invite & Upload Zod Schemas | `TO_DO` |
+| `TASK-02` | Contracts | Team, Player, Invite & Upload Zod Schemas | `COMPLETED` |
 | `TASK-03` | Services | Better Auth Email Wiring, Team/Roster Services & Cloudinary Signer | `TO_DO` |
 | `TASK-04` | API Routes | Auth Catch-All & `/api/v1/teams/*` Endpoints | `TO_DO` |
 | `TASK-05` | Client State | Auth Client, Typed API Fetcher & Team/Roster Query Hooks | `TO_DO` |
@@ -77,7 +77,7 @@ Coaches can sign up with email and password, create one or multiple isolated cri
   - `src/lib/http/envelope.ts`
 - **Goal:** Define shared `{ data }` / `{ error }` envelope helpers and Zod request/response schemas for teams, players, invites, role updates, and Cloudinary upload signatures.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-03` [Services]: Better Auth Email Wiring, Team/Roster Services & Cloudinary Signer
 - **Spec Ref:** [`docs/SCHEMA_MODEL.md`](../SCHEMA_MODEL.md), [`docs/api/teams.md`](../api/teams.md)
@@ -87,7 +87,7 @@ Coaches can sign up with email and password, create one or multiple isolated cri
   - `src/lib/services/invite.service.ts`
 - **Goal:** Wire Resend password-reset emails into Better Auth, implement transactional team/player/role CRUD (protecting the last `coach`), 7-day invite/single-use claim acceptance, and Cloudinary signature generation.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-04` [API Routes]: Auth Catch-All & `/api/v1/teams/*` Endpoints
 - **Spec Ref:** [`docs/api/teams.md`](../api/teams.md), [`docs/api/README.md`](../api/README.md)
@@ -101,7 +101,7 @@ Coaches can sign up with email and password, create one or multiple isolated cri
   - `src/app/api/v1/uploads/logo-signature/route.ts`
 - **Goal:** Wire Better Auth handler and all `FEAT-01` REST endpoints with session guards, `coach` RBAC checks, Zod validation, and uniform error responses.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-05` [Client State]: Auth Client, Typed API Fetcher & Team/Roster Query Hooks
 - **Spec Ref:** [`docs/api/teams.md`](../api/teams.md)
@@ -111,7 +111,7 @@ Coaches can sign up with email and password, create one or multiple isolated cri
   - `src/hooks/use-teams.ts`
 - **Goal:** Create the Better Auth React client, typed fetch wrapper, TanStack Query provider/hooks for listing teams, creating teams/players, generating invites, and updating member roles.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-06` [UI Views]: Auth Pages, Team Switcher, Roster/Role Manager & Join Flow
 - **Spec Ref:** [`docs/PRD.md`](../PRD.md) *(FEAT-01)*, [`docs/api/teams.md`](../api/teams.md)
