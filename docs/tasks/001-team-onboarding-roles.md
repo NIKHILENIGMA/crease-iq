@@ -2,10 +2,10 @@
 
 - **Feature ID:** `FEAT-01`
 - **Phase / Priority:** `Phase 1: MVP Core / P0`
-- **Status:** `In Progress` *(`implement` sets `In Progress` when TASK-01 starts and `Completed` when all tasks are `COMPLETED`)*
+- **Status:** `Completed`
 - **Derived From:** [`docs/PRD.md`](../PRD.md), [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md)
 - **Started:** `2026-12-22`
-- **Completed:** `—`
+- **Completed:** `2026-12-22`
 
 ---
 
@@ -55,7 +55,7 @@ Coaches can sign up with email and password, create one or multiple isolated cri
 | `TASK-04` | API Routes | Auth Catch-All & `/api/v1/teams/*` Endpoints | `COMPLETED` |
 | `TASK-05` | Client State | Auth Client, Typed API Fetcher & Team/Roster Query Hooks | `COMPLETED` |
 | `TASK-06` | UI Views | Auth Pages, Team Switcher, Roster/Role Manager & Join Flow | `COMPLETED` |
-| `TASK-07` | Verification | Dedicated Unit Tests (Roles, Claim Links) & Build Check | `TO_DO` |
+| `TASK-07` | Verification | Dedicated Unit Tests (Roles, Claim Links) & Build Check | `COMPLETED` |
 
 ---
 
@@ -134,16 +134,22 @@ Coaches can sign up with email and password, create one or multiple isolated cri
   - `tests/teams-and-invites.test.ts`
 - **Goal:** Verify single-use claim token redemption, 7-day expiry checks, last-coach demotion guard (`409`), and role-check helpers in a dedicated Vitest suite plus full production build.
 - **Verification Command:** `pnpm test && pnpm build`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ---
 
 ## 5. Where We Ended & Continuity Notes
 *(Filled by `implement` once all tasks are complete)*
 
-- **Final Status:** `—`
+- **Final Status:** `Completed` (`2026-12-22`)
 - **Files Modified / Created:**
-  - `—`
+  - `src/db/schema/auth.ts`, `src/db/schema/teams.ts`, `src/db/schema/index.ts`, `src/db/migrations/0000_quick_avengers.sql`
+  - `src/lib/http/envelope.ts`, `src/lib/validators/teams.ts`
+  - `src/lib/auth.ts`, `src/lib/services/team.service.ts`, `src/lib/services/invite.service.ts`
+  - `src/app/api/auth/[...all]/route.ts`, `src/app/api/v1/teams/**`, `src/app/api/v1/invites/accept/route.ts`, `src/app/api/v1/uploads/logo-signature/route.ts`
+  - `src/lib/auth-client.ts`, `src/lib/api-client.ts`, `src/hooks/use-teams.ts`
+  - `src/app/(auth)/**`, `src/app/(dashboard)/teams/**`, `src/app/join/page.tsx`, `src/components/teams/**`
+  - `tests/teams-and-invites.test.ts`, `vitest.config.ts`
 - **Known Limitations / Deferred to Future Slices:**
   - Google OAuth deferred to fast-follow; Match creation belongs to Slice `002` (`FEAT-02`).
 - **Recommended Next Slice:** `002-match-setup-configuration.md` (`FEAT-02`)
