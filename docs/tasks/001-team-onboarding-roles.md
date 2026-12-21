@@ -54,7 +54,7 @@ Coaches can sign up with email and password, create one or multiple isolated cri
 | `TASK-03` | Services | Better Auth Email Wiring, Team/Roster Services & Cloudinary Signer | `COMPLETED` |
 | `TASK-04` | API Routes | Auth Catch-All & `/api/v1/teams/*` Endpoints | `COMPLETED` |
 | `TASK-05` | Client State | Auth Client, Typed API Fetcher & Team/Roster Query Hooks | `COMPLETED` |
-| `TASK-06` | UI Views | Auth Pages, Team Switcher, Roster/Role Manager & Join Flow | `TO_DO` |
+| `TASK-06` | UI Views | Auth Pages, Team Switcher, Roster/Role Manager & Join Flow | `COMPLETED` |
 | `TASK-07` | Verification | Dedicated Unit Tests (Roles, Claim Links) & Build Check | `TO_DO` |
 
 ---
@@ -126,7 +126,7 @@ Coaches can sign up with email and password, create one or multiple isolated cri
   - `src/components/teams/roster-manager.tsx`
 - **Goal:** Build mobile-first auth pages, team creation/switcher (with Cloudinary logo upload), roster & role management UI, and `/join` invite/claim flow with loading, empty, and inline error states.
 - **Verification Command:** `pnpm typecheck && pnpm lint && pnpm build`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-07` [Verification]: Dedicated Unit Tests (Roles, Claim Links) & Build Check
 - **Spec Ref:** [`docs/PRD.md`](../PRD.md) *(FEAT-01 Acceptance Criteria)*
