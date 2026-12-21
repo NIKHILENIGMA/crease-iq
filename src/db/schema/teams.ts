@@ -1,0 +1,76 @@
+import { sql } from 'drizzle-orm';
+import {
+  boolean,
+  index,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
+import { organization, user } from './auth';
+
+export const teamInviteLinks = pgTable(
+  'team_invite_links',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    teamId: text('team_id')
+      .notNull()
+      .references(() => organization.id, { onDelete: 'cascade' }),
+    tokenHash: text('token_hash').notNull(),
+    createdBy: text('created_by')
+      .notNull()
+      .references(() => user.id, { onDelete: 'restrict' }),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    revokedAt: timestamp('revoked_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('team_invite_links_token_hash_uidx').on(table.tokenHash),
+    index('team_invite_links_team_id_idx').on(table.teamId),
+  ],
+);
+
+export const playerProfiles = pgTable(
+  'player_profiles',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    teamId: text('team_id')
+      .notNull()
+      .references(() => organization.id, { onDelete: 'cascade' }),
+    userId: text('user_id').references(() => user.id, { onDelete: 'set null' }),
+    displayName: text('display_name').notNull(),
+    jerseyNumber: integer('jersey_number'),
+    battingStyle: text('batting_style'),
+    bowlingStyle: text('bowling_style'),
+    isActive: boolean('is_active').notNull().default(true),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('player_profiles_team_user_uidx')
+      .on(table.teamId, table.userId)
+      .where(sql`${table.userId} IS NOT NULL`),
+    index('player_profiles_team_active_idx').on(table.teamId, table.isActive),
+    index('player_profiles_user_id_idx').on(table.userId),
+  ],
+);
+
+export const playerClaimTokens = pgTable(
+  'player_claim_tokens',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    playerProfileId: uuid('player_profile_id')
+      .notNull()
+      .references(() => playerProfiles.id, { onDelete: 'cascade' }),
+    tokenHash: text('token_hash').notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    usedAt: timestamp('used_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('player_claim_tokens_token_hash_uidx').on(table.tokenHash),
+    index('player_claim_tokens_profile_id_idx').on(table.playerProfileId),
+  ],
+);

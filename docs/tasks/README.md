@@ -1,0 +1,19 @@
+# Project Master Task & Slice Index (`docs/tasks/`)
+
+> **Master Execution Index:**
+> - This `README.md` tracks all product features from `docs/PRD.md`.
+> - Each feature has a thin, human-readable vertical slice plan (`001-<slug>.md`, `002-<slug>.md`, ...) linking to deep-dive specs in `docs/SCHEMA_MODEL.md` and `docs/api/`.
+> - **Cohesive Task Execution:** When implementing, `implement` opens the active `00X-<slug>.md` plus only the spec file(s) referenced by the active `TASK-XX`, executing one cohesive task at a time.
+> - **Slice Statuses:** `Not Sliced` ➔ `Planned` ➔ `In Progress` ➔ `Completed`. `slice` sets `Not Sliced` / `Planned`; `implement` sets `In Progress` / `Completed`. **Only one slice may be `In Progress` at a time.**
+
+## Master Execution Index
+
+| Slice # | Slice File | Feature ID | Phase | Priority | Status | Started | Completed | Summary |
+|---|---|---|---|---|---|---|---|---|
+| `001` | [001-team-onboarding-roles.md](./001-team-onboarding-roles.md) | `FEAT-01` | Phase 1: MVP Core | **P0** | `In Progress` | 2026-12-22 | — | Multi-team creation, Cloudinary logo upload, invite/claim onboarding, and independent `coach`/`scorer`/`player` roles |
+| — | — | `FEAT-02` | Phase 1: MVP Core | **P0** | `Not Sliced` | — | — | Match setup, flexible overs, custom phases, playing squad, and external/intra-squad modes |
+| — | — | `FEAT-03` | Phase 1: MVP Core | **P0** | `Not Sliced` | — | — | Mobile-first live ball-by-ball scorer with IndexedDB offline caching & idempotent sync |
+| — | — | `FEAT-04` | Phase 1: MVP Core | **P0** | `Not Sliced` | — | — | Live match scoreboard and server-side privacy-enforced match scorecard |
+| — | — | `FEAT-05` | Phase 1: MVP Core | **P0** | `Not Sliced` | — | — | Role-restricted batting, bowling, fielding, phase-wise, worm, and last-N-match analytics |
+| — | — | `FEAT-06` | Phase 2: Fast-Follow | **P1** | `Not Sliced` | — | — | Post-match private coaching notes and player feedback |
+| — | — | `FEAT-07` | Phase 3: Backlog | **P2** | `Not Sliced` | — | — | Exportable PDF/CSV match reports and season summaries |
