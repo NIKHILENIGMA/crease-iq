@@ -2,10 +2,10 @@
 
 - **Feature ID:** `FEAT-04`
 - **Phase / Priority:** `Phase 1: MVP Core / P0`
-- **Status:** `In Progress` *(`implement` sets `In Progress` when TASK-01 starts and `Completed` when all tasks are `COMPLETED`)*
+- **Status:** `Completed` *(`implement` sets `In Progress` when TASK-01 starts and `Completed` when all tasks are `COMPLETED`)*
 - **Derived From:** [`docs/PRD.md`](../PRD.md), [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md)
 - **Started:** `2026-12-22`
-- **Completed:** `—`
+- **Completed:** `2026-12-22`
 
 ---
 
@@ -54,7 +54,7 @@ Team members (`coach`, `scorer`, and `player`) can open any match to follow the 
 | `TASK-03` | API Routes | `GET /live` and `GET /scorecard` Endpoints with `no-store` Headers | `COMPLETED` |
 | `TASK-04` | Client State | Typed Fetcher & 4s Smart-Polling Scoreboard/Scorecard Hooks | `COMPLETED` |
 | `TASK-05` | UI Views | Match Scoreboard & Scorecard Page, Tabs & Empty/Loading/Error States | `COMPLETED` |
-| `TASK-06` | Verification | Dedicated Unit Tests (Privacy Filtering, Cricket Math, Cache/Auth) & Build | `TO_DO` |
+| `TASK-06` | Verification | Dedicated Unit Tests (Privacy Filtering, Cricket Math, Cache/Auth) & Build | `COMPLETED` |
 
 ---
 
@@ -109,16 +109,21 @@ Team members (`coach`, `scorer`, and `player`) can open any match to follow the 
   - `tests/scoreboard-privacy.test.ts`
 - **Goal:** Verify server-side `player` privacy filtering on both `/live` and `/scorecard` (including hiding external opponent placeholders), full visibility for `coach`/`scorer`, cricket batting/bowling/fielding/extras math, `401`/`403` membership guards, and full production build health.
 - **Verification Command:** `pnpm test && pnpm build`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ---
 
 ## 5. Where We Ended & Continuity Notes
 *(Filled by `implement` once all tasks are complete)*
 
-- **Final Status:** `—`
+- **Final Status:** `Completed` (`2026-12-22`)
 - **Files Modified / Created:**
-  - `—`
+  - `src/lib/validators/scoreboard.ts`
+  - `src/lib/services/scoreboard.service.ts`
+  - `src/app/api/v1/matches/[matchId]/live/route.ts`, `src/app/api/v1/matches/[matchId]/scorecard/route.ts`
+  - `src/lib/api-client.ts`, `src/hooks/use-scoreboard.ts`
+  - `src/app/(dashboard)/teams/[teamId]/matches/[matchId]/page.tsx`, `src/components/matches/live-scoreboard.tsx`, `src/components/matches/match-scorecard.tsx`, `src/components/matches/match-list.tsx`
+  - `tests/scoreboard-privacy.test.ts`
 - **Known Limitations / Deferred to Future Slices:**
-  - `—`
+  - Team/player career analytics, phase-wise SR/Economy breakdowns, over-by-over run-rate worm, and last-*N*-matches form trends (`FEAT-05`).
 - **Recommended Next Slice:** `[005-cricket-analytics-dashboard.md](./005-cricket-analytics-dashboard.md)` (`FEAT-05`)
