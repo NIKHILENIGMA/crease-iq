@@ -28,6 +28,7 @@ export function MatchList({ teamId }: { teamId: string }) {
   const [actionError, setActionError] = useState<string | null>(null);
 
   const isCoach = roster?.role === 'coach';
+  const canScore = roster?.role === 'coach' || roster?.role === 'scorer';
 
   async function handleStatusChange(matchId: string, status: 'live' | 'completed' | 'abandoned') {
     setActionError(null);
@@ -113,39 +114,49 @@ export function MatchList({ teamId }: { teamId: string }) {
                   </p>
                 </div>
 
-                {isCoach ? (
-                  <div className="flex flex-wrap gap-2">
-                    {match.status === 'scheduled' ? (
-                      <Button
-                        size="sm"
-                        disabled={updateStatus.isPending}
-                        onClick={() => handleStatusChange(match.id, 'live')}
-                      >
-                        Start match
-                      </Button>
-                    ) : null}
-                    {match.status === 'live' ? (
-                      <>
+                <div className="flex flex-wrap gap-2">
+                  {canScore && match.status === 'live' ? (
+                    <Link
+                      href={`/teams/${teamId}/matches/${match.id}/score`}
+                      className={buttonVariants({ size: 'sm' })}
+                    >
+                      Score match
+                    </Link>
+                  ) : null}
+                  {isCoach ? (
+                    <>
+                      {match.status === 'scheduled' ? (
                         <Button
                           size="sm"
-                          variant="outline"
                           disabled={updateStatus.isPending}
-                          onClick={() => handleStatusChange(match.id, 'completed')}
+                          onClick={() => handleStatusChange(match.id, 'live')}
                         >
-                          Complete
+                          Start match
                         </Button>
-                        <Button
-                          size="sm"
-                          variant="destructive"
-                          disabled={updateStatus.isPending}
-                          onClick={() => handleStatusChange(match.id, 'abandoned')}
-                        >
-                          Abandon
-                        </Button>
-                      </>
-                    ) : null}
-                  </div>
-                ) : null}
+                      ) : null}
+                      {match.status === 'live' ? (
+                        <>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={updateStatus.isPending}
+                            onClick={() => handleStatusChange(match.id, 'completed')}
+                          >
+                            Complete
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            disabled={updateStatus.isPending}
+                            onClick={() => handleStatusChange(match.id, 'abandoned')}
+                          >
+                            Abandon
+                          </Button>
+                        </>
+                      ) : null}
+                    </>
+                  ) : null}
+                </div>
               </div>
 
               {match.innings.length > 0 ? (

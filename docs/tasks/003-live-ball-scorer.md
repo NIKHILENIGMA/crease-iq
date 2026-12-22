@@ -55,7 +55,7 @@ Scorers and Coaches can score live matches ball-by-ball from a one-thumb mobile 
 | `TASK-03` | Services | Scoring Rules, Idempotent Sync, Undo & Innings Service | `COMPLETED` |
 | `TASK-04` | API Routes | Scorer State, Sync, Undo, Last-Delivery & Complete Innings Routes | `COMPLETED` |
 | `TASK-05` | Client State | IndexedDB Delivery Queue, Sync Worker & Scorer Hooks | `COMPLETED` |
-| `TASK-06` | UI Views | Mobile-First Live Scorer, Wicket Sheet & Sync Status Pill | `TO_DO` |
+| `TASK-06` | UI Views | Mobile-First Live Scorer, Wicket Sheet & Sync Status Pill | `COMPLETED` |
 | `TASK-07` | Verification | Dedicated Unit Tests (Cricket Rules, Idempotency, Undo, RBAC) & Build | `TO_DO` |
 
 ---
@@ -118,7 +118,7 @@ Scorers and Coaches can score live matches ball-by-ball from a one-thumb mobile 
   - `src/components/matches/match-list.tsx`
 - **Goal:** Build the one-thumb mobile scorer (`0–6` runs, extras, strike swap, undo, sticky Sync Status pill, Wicket/Retire-Hurt sheet, End Innings control, and Coach-only last-delivery editor) plus a **Score Match** link on `match-list.tsx` for `live` matches.
 - **Verification Command:** `pnpm typecheck && pnpm lint && pnpm build`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-07` [Verification]: Dedicated Unit Tests (Cricket Rules, Idempotency, Undo, RBAC) & Build
 - **Spec Ref:** [`docs/PRD.md`](../PRD.md) *(FEAT-03 Acceptance Criteria)*
