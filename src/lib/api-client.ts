@@ -9,6 +9,7 @@ import type {
   MatchSummaryDto,
   UpdateMatchStatusInput,
 } from '@/lib/validators/matches';
+import type { LiveScoreboardDto, MatchScorecardDto } from '@/lib/validators/scoreboard';
 import type {
   InningsTotalsDto,
   ScorerStateDto,
@@ -124,4 +125,16 @@ export function completeInningsRequest(
     `/api/v1/matches/${matchId}/innings/${inningsId}/complete`,
     { method: 'POST' },
   );
+}
+
+export function fetchLiveScoreboard(matchId: string): Promise<LiveScoreboardDto> {
+  return apiFetch<LiveScoreboardDto>(`/api/v1/matches/${matchId}/live`, {
+    cache: 'no-store',
+  });
+}
+
+export function fetchMatchScorecard(matchId: string): Promise<MatchScorecardDto> {
+  return apiFetch<MatchScorecardDto>(`/api/v1/matches/${matchId}/scorecard`, {
+    cache: 'no-store',
+  });
 }

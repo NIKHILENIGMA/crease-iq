@@ -52,7 +52,7 @@ Team members (`coach`, `scorer`, and `player`) can open any match to follow the 
 | `TASK-01` | Contracts | Live Scoreboard & Privacy-Enforced Scorecard DTOs | `COMPLETED` |
 | `TASK-02` | Services | Live Scoreboard, Scorecard Aggregation & Privacy Projection Service | `COMPLETED` |
 | `TASK-03` | API Routes | `GET /live` and `GET /scorecard` Endpoints with `no-store` Headers | `COMPLETED` |
-| `TASK-04` | Client State | Typed Fetcher & 4s Smart-Polling Scoreboard/Scorecard Hooks | `TO_DO` |
+| `TASK-04` | Client State | Typed Fetcher & 4s Smart-Polling Scoreboard/Scorecard Hooks | `COMPLETED` |
 | `TASK-05` | UI Views | Match Scoreboard & Scorecard Page, Tabs & Empty/Loading/Error States | `TO_DO` |
 | `TASK-06` | Verification | Dedicated Unit Tests (Privacy Filtering, Cricket Math, Cache/Auth) & Build | `TO_DO` |
 
@@ -90,7 +90,7 @@ Team members (`coach`, `scorer`, and `player`) can open any match to follow the 
   - `src/hooks/use-scoreboard.ts`
 - **Goal:** Add typed `getLiveScoreboard` and `getMatchScorecard` methods to `api-client.ts` and build `useLiveScoreboard` / `useMatchScorecard` hooks with 4-second smart polling while `status === 'live'` (automatically pausing when the browser tab is hidden or the match completes).
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-05` [UI Views]: Match Scoreboard & Scorecard Page, Tabs & Empty/Loading/Error States
 - **Spec Ref:** [`docs/PRD.md`](../PRD.md) *(FEAT-04)*, [`docs/api/matches.md`](../api/matches.md)
