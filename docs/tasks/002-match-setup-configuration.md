@@ -52,7 +52,7 @@ Coaches can configure cricket matches for their team with flexible over limits (
 |---|---|---|---|
 | `TASK-01` | Data Layer | Matches, Phases, Squads & Innings Schema + Migration | `COMPLETED` |
 | `TASK-02` | Contracts | Match Creation, Phase, Squad & Status Zod Schemas | `COMPLETED` |
-| `TASK-03` | Services | Match Creation, Listing & Status Transition Services | `TO_DO` |
+| `TASK-03` | Services | Match Creation, Listing & Status Transition Services | `COMPLETED` |
 | `TASK-04` | API Routes | `/api/v1/teams/[teamId]/matches` & `/api/v1/matches/[matchId]/status` | `TO_DO` |
 | `TASK-05` | Client State | Match API Client Methods & TanStack Query Hooks | `TO_DO` |
 | `TASK-06` | UI Views | Match List, Match Setup Wizard & Status Controls | `TO_DO` |
@@ -84,7 +84,7 @@ Coaches can configure cricket matches for their team with flexible over limits (
   - `src/lib/services/match.service.ts`
 - **Goal:** Implement `coach`-guarded transactional match creation (inserting `matches`, `match_phases`, and `match_squads` after verifying `playerProfileId`s belong to the team), team match listing for members, and `coach`-guarded status transitions (`scheduled` ➔ `live` creating `innings` 1 & 2).
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-04` [API Routes]: `/api/v1/teams/[teamId]/matches` & `/api/v1/matches/[matchId]/status`
 - **Spec Ref:** [`docs/api/matches.md`](../api/matches.md), [`docs/api/README.md`](../api/README.md)
