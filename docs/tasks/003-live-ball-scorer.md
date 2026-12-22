@@ -51,7 +51,7 @@ Scorers and Coaches can score live matches ball-by-ball from a one-thumb mobile 
 | Task | Layer | Title | Status |
 |---|---|---|---|
 | `TASK-01` | Data Layer | Deliveries Schema, Enums & Migration | `COMPLETED` |
-| `TASK-02` | Contracts | Delivery Sync, Undo & Last-Delivery Zod Schemas | `TO_DO` |
+| `TASK-02` | Contracts | Delivery Sync, Undo & Last-Delivery Zod Schemas | `COMPLETED` |
 | `TASK-03` | Services | Scoring Rules, Idempotent Sync, Undo & Innings Service | `TO_DO` |
 | `TASK-04` | API Routes | Scorer State, Sync, Undo, Last-Delivery & Complete Innings Routes | `TO_DO` |
 | `TASK-05` | Client State | IndexedDB Delivery Queue, Sync Worker & Scorer Hooks | `TO_DO` |
@@ -76,7 +76,7 @@ Scorers and Coaches can score live matches ball-by-ball from a one-thumb mobile 
   - `src/lib/validators/scoring.ts`
 - **Goal:** Define Zod schemas and inferred DTOs for batch delivery sync (`POST .../deliveries/sync`), last-delivery correction (`PATCH .../last-delivery`), innings completion, and legal-delivery / wicket validation rules.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-03` [Services]: Scoring Rules, Idempotent Sync, Undo & Innings Service
 - **Spec Ref:** [`docs/SCHEMA_MODEL.md`](../SCHEMA_MODEL.md), [`docs/api/scoring.md`](../api/scoring.md)
@@ -84,7 +84,7 @@ Scorers and Coaches can score live matches ball-by-ball from a one-thumb mobile 
   - `src/lib/services/scoring.service.ts`
 - **Goal:** Implement `coach`/`scorer`-guarded scorer-state hydration, transactional idempotent delivery sync (`ON CONFLICT (client_event_id) DO NOTHING` + `innings` total recalculation + auto-complete check), soft-delete undo, manual innings completion, and `coach`-only last-delivery edits.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-04` [API Routes]: Scorer State, Sync, Undo, Last-Delivery & Complete Innings Routes
 - **Spec Ref:** [`docs/api/scoring.md`](../api/scoring.md), [`docs/api/README.md`](../api/README.md)
@@ -96,7 +96,7 @@ Scorers and Coaches can score live matches ball-by-ball from a one-thumb mobile 
   - `src/app/api/v1/matches/[matchId]/innings/[inningsId]/complete/route.ts`
 - **Goal:** Wire the scorer hydration, batch sync, undo, Coach-only last-delivery edit, and innings-completion endpoints with session/RBAC guards, Zod validation, and uniform `{ data }` / `{ error }` JSON envelopes.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-05` [Client State]: IndexedDB Delivery Queue, Sync Worker & Scorer Hooks
 - **Spec Ref:** [`docs/api/scoring.md`](../api/scoring.md), [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md)
@@ -106,7 +106,7 @@ Scorers and Coaches can score live matches ball-by-ball from a one-thumb mobile 
   - `src/hooks/use-scorer.ts`
 - **Goal:** Build the `IndexedDB` local delivery queue (with monotonic sequence numbers and offline Undo pop), online auto-sync worker, typed `api-client.ts` scoring methods, and `useScorer` hook managing optimistic state, strike rotation, and sync status.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-06` [UI Views]: Mobile-First Live Scorer, Wicket Sheet & Sync Status Pill
 - **Spec Ref:** [`docs/PRD.md`](../PRD.md) *(FEAT-03)*, [`docs/api/scoring.md`](../api/scoring.md)
