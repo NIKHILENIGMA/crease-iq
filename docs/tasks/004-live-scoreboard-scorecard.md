@@ -51,7 +51,7 @@ Team members (`coach`, `scorer`, and `player`) can open any match to follow the 
 |---|---|---|---|
 | `TASK-01` | Contracts | Live Scoreboard & Privacy-Enforced Scorecard DTOs | `COMPLETED` |
 | `TASK-02` | Services | Live Scoreboard, Scorecard Aggregation & Privacy Projection Service | `COMPLETED` |
-| `TASK-03` | API Routes | `GET /live` and `GET /scorecard` Endpoints with `no-store` Headers | `TO_DO` |
+| `TASK-03` | API Routes | `GET /live` and `GET /scorecard` Endpoints with `no-store` Headers | `COMPLETED` |
 | `TASK-04` | Client State | Typed Fetcher & 4s Smart-Polling Scoreboard/Scorecard Hooks | `TO_DO` |
 | `TASK-05` | UI Views | Match Scoreboard & Scorecard Page, Tabs & Empty/Loading/Error States | `TO_DO` |
 | `TASK-06` | Verification | Dedicated Unit Tests (Privacy Filtering, Cricket Math, Cache/Auth) & Build | `TO_DO` |
@@ -81,7 +81,7 @@ Team members (`coach`, `scorer`, and `player`) can open any match to follow the 
   - `src/app/api/v1/matches/[matchId]/scorecard/route.ts`
 - **Goal:** Wire `GET /api/v1/matches/[matchId]/live` and `GET /api/v1/matches/[matchId]/scorecard` with Better Auth session checks, uniform `{ data }` / `{ error }` JSON envelopes, and `Cache-Control: private, no-store` response headers.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-04` [Client State]: Typed Fetcher & 4s Smart-Polling Scoreboard/Scorecard Hooks
 - **Spec Ref:** [`docs/api/matches.md`](../api/matches.md), [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md)
