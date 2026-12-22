@@ -115,6 +115,12 @@ export function MatchList({ teamId }: { teamId: string }) {
                 </div>
 
                 <div className="flex flex-wrap gap-2">
+                  <Link
+                    href={`/teams/${teamId}/matches/${match.id}`}
+                    className={buttonVariants({ size: 'sm', variant: 'outline' })}
+                  >
+                    View match
+                  </Link>
                   {canScore && match.status === 'live' ? (
                     <Link
                       href={`/teams/${teamId}/matches/${match.id}/score`}

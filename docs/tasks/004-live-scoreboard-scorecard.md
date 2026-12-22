@@ -53,7 +53,7 @@ Team members (`coach`, `scorer`, and `player`) can open any match to follow the 
 | `TASK-02` | Services | Live Scoreboard, Scorecard Aggregation & Privacy Projection Service | `COMPLETED` |
 | `TASK-03` | API Routes | `GET /live` and `GET /scorecard` Endpoints with `no-store` Headers | `COMPLETED` |
 | `TASK-04` | Client State | Typed Fetcher & 4s Smart-Polling Scoreboard/Scorecard Hooks | `COMPLETED` |
-| `TASK-05` | UI Views | Match Scoreboard & Scorecard Page, Tabs & Empty/Loading/Error States | `TO_DO` |
+| `TASK-05` | UI Views | Match Scoreboard & Scorecard Page, Tabs & Empty/Loading/Error States | `COMPLETED` |
 | `TASK-06` | Verification | Dedicated Unit Tests (Privacy Filtering, Cricket Math, Cache/Auth) & Build | `TO_DO` |
 
 ---
@@ -101,7 +101,7 @@ Team members (`coach`, `scorer`, and `player`) can open any match to follow the 
   - `src/components/matches/match-list.tsx`
 - **Goal:** Build the mobile-first `/teams/[teamId]/matches/[matchId]` page with **Live Scoreboard** and **Scorecard** tabs, skeleton loading, `"Match hasn't started yet"` scheduled empty state, privacy-aware player notice, inline error banner, and a **View Match** link on `match-list.tsx`.
 - **Verification Command:** `pnpm typecheck && pnpm lint && pnpm build`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-06` [Verification]: Dedicated Unit Tests (Privacy Filtering, Cricket Math, Cache/Auth) & Build
 - **Spec Ref:** [`docs/PRD.md`](../PRD.md) *(FEAT-04 Acceptance Criteria)*
