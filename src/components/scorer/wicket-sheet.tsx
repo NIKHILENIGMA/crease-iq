@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import type { ScorerSquadMemberDto, WicketType } from '@/lib/validators/scoring';
 
@@ -47,6 +47,16 @@ export function WicketSheet({
   const [runsBatter, setRunsBatter] = useState<number>(0);
   const [nextBatterSquadId, setNextBatterSquadId] = useState<string>(availableBatters[0]?.id ?? '');
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (open) {
+      setWicketType('caught');
+      setDismissedSquadId(striker.id);
+      setFielderSquadId('');
+      setRunsBatter(0);
+      setNextBatterSquadId(availableBatters[0]?.id ?? '');
+    }
+  }, [open, striker.id, availableBatters]);
 
   if (!open) return null;
 

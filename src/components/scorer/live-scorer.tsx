@@ -442,7 +442,7 @@ export function LiveScorer({ teamId, matchId }: { teamId: string; matchId: strin
         </>
       )}
 
-      {striker && nonStriker ? (
+      {wicketOpen && striker && nonStriker ? (
         <WicketSheet
           open={wicketOpen}
           onClose={() => setWicketOpen(false)}
@@ -454,7 +454,7 @@ export function LiveScorer({ teamId, matchId }: { teamId: string; matchId: strin
         />
       ) : null}
 
-      {lastDelivery ? (
+      {editLastOpen && lastDelivery ? (
         <LastDeliveryEditor
           open={editLastOpen}
           onClose={() => setEditLastOpen(false)}
