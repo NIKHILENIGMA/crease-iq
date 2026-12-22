@@ -11,7 +11,7 @@
 | Slice # | Slice File | Feature ID | Phase | Priority | Status | Started | Completed | Summary |
 |---|---|---|---|---|---|---|---|---|
 | `001` | [001-team-onboarding-roles.md](./001-team-onboarding-roles.md) | `FEAT-01` | Phase 1: MVP Core | **P0** | `Completed` | 2026-12-22 | 2026-12-22 | Multi-team creation, Cloudinary logo upload, invite/claim onboarding, and independent `coach`/`scorer`/`player` roles |
-| — | — | `FEAT-02` | Phase 1: MVP Core | **P0** | `Not Sliced` | — | — | Match setup, flexible overs, custom phases, playing squad, and external/intra-squad modes |
+| `002` | [002-match-setup-configuration.md](./002-match-setup-configuration.md) | `FEAT-02` | Phase 1: MVP Core | **P0** | `In Progress` | 2026-12-22 | — | Match setup, flexible overs, custom phases, playing squad, and external/intra-squad modes |
 | — | — | `FEAT-03` | Phase 1: MVP Core | **P0** | `Not Sliced` | — | — | Mobile-first live ball-by-ball scorer with IndexedDB offline caching & idempotent sync |
 | — | — | `FEAT-04` | Phase 1: MVP Core | **P0** | `Not Sliced` | — | — | Live match scoreboard and server-side privacy-enforced match scorecard |
 | — | — | `FEAT-05` | Phase 1: MVP Core | **P0** | `Not Sliced` | — | — | Role-restricted batting, bowling, fielding, phase-wise, worm, and last-N-match analytics |
