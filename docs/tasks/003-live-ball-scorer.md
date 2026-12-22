@@ -2,10 +2,10 @@
 
 - **Feature ID:** `FEAT-03`
 - **Phase / Priority:** `Phase 1: MVP Core / P0`
-- **Status:** `In Progress` *(`implement` sets `In Progress` when TASK-01 starts and `Completed` when all tasks are `COMPLETED`)*
+- **Status:** `Completed` *(`implement` sets `In Progress` when TASK-01 starts and `Completed` when all tasks are `COMPLETED`)*
 - **Derived From:** [`docs/PRD.md`](../PRD.md), [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md)
 - **Started:** `2026-12-22`
-- **Completed:** `—`
+- **Completed:** `2026-12-22`
 
 ---
 
@@ -56,7 +56,7 @@ Scorers and Coaches can score live matches ball-by-ball from a one-thumb mobile 
 | `TASK-04` | API Routes | Scorer State, Sync, Undo, Last-Delivery & Complete Innings Routes | `COMPLETED` |
 | `TASK-05` | Client State | IndexedDB Delivery Queue, Sync Worker & Scorer Hooks | `COMPLETED` |
 | `TASK-06` | UI Views | Mobile-First Live Scorer, Wicket Sheet & Sync Status Pill | `COMPLETED` |
-| `TASK-07` | Verification | Dedicated Unit Tests (Cricket Rules, Idempotency, Undo, RBAC) & Build | `TO_DO` |
+| `TASK-07` | Verification | Dedicated Unit Tests (Cricket Rules, Idempotency, Undo, RBAC) & Build | `COMPLETED` |
 
 ---
 
@@ -126,16 +126,22 @@ Scorers and Coaches can score live matches ball-by-ball from a one-thumb mobile 
   - `tests/scoring-sync.test.ts`
 - **Goal:** Verify legal-ball vs. wide/no-ball/bye/leg-bye math, `retired_hurt` wicket exclusion, idempotent duplicate `clientEventId` handling, undo total recalculation, and `coach`-only last-delivery RBAC in Vitest, followed by a full production build.
 - **Verification Command:** `pnpm test && pnpm build`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ---
 
 ## 5. Where We Ended & Continuity Notes
 *(Filled by `implement` once all tasks are complete)*
 
-- **Final Status:** `—`
+- **Final Status:** `Completed` (`2026-12-22`)
 - **Files Modified / Created:**
-  - `—`
+  - `src/db/schema/deliveries.ts`, `src/db/schema/index.ts`, `src/db/migrations/0003_add_deliveries.sql`
+  - `src/lib/validators/scoring.ts`
+  - `src/lib/services/scoring.service.ts`
+  - `src/app/api/v1/matches/[matchId]/scorer-state/route.ts`, `src/app/api/v1/matches/[matchId]/innings/[inningsId]/deliveries/sync/route.ts`, `src/app/api/v1/matches/[matchId]/innings/[inningsId]/undo/route.ts`, `src/app/api/v1/matches/[matchId]/innings/[inningsId]/last-delivery/route.ts`, `src/app/api/v1/matches/[matchId]/innings/[inningsId]/complete/route.ts`
+  - `src/lib/offline/delivery-queue.ts`, `src/lib/api-client.ts`, `src/hooks/use-scorer.ts`
+  - `src/app/(dashboard)/teams/[teamId]/matches/[matchId]/score/page.tsx`, `src/components/scorer/live-scorer.tsx`, `src/components/scorer/wicket-sheet.tsx`, `src/components/scorer/last-delivery-editor.tsx`, `src/components/matches/match-list.tsx`
+  - `tests/scoring-sync.test.ts`
 - **Known Limitations / Deferred to Future Slices:**
-  - `—`
+  - Live scoreboard polling & privacy-filtered scorecard (`FEAT-04`); role-restricted analytics & run-rate worms (`FEAT-05`).
 - **Recommended Next Slice:** `[004-live-scoreboard-scorecard.md](./004-live-scoreboard-scorecard.md)` (`FEAT-04`)
