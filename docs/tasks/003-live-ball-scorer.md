@@ -54,7 +54,7 @@ Scorers and Coaches can score live matches ball-by-ball from a one-thumb mobile 
 | `TASK-02` | Contracts | Delivery Sync, Undo & Last-Delivery Zod Schemas | `COMPLETED` |
 | `TASK-03` | Services | Scoring Rules, Idempotent Sync, Undo & Innings Service | `COMPLETED` |
 | `TASK-04` | API Routes | Scorer State, Sync, Undo, Last-Delivery & Complete Innings Routes | `COMPLETED` |
-| `TASK-05` | Client State | IndexedDB Delivery Queue, Sync Worker & Scorer Hooks | `TO_DO` |
+| `TASK-05` | Client State | IndexedDB Delivery Queue, Sync Worker & Scorer Hooks | `COMPLETED` |
 | `TASK-06` | UI Views | Mobile-First Live Scorer, Wicket Sheet & Sync Status Pill | `TO_DO` |
 | `TASK-07` | Verification | Dedicated Unit Tests (Cricket Rules, Idempotency, Undo, RBAC) & Build | `TO_DO` |
 
@@ -106,7 +106,7 @@ Scorers and Coaches can score live matches ball-by-ball from a one-thumb mobile 
   - `src/hooks/use-scorer.ts`
 - **Goal:** Build the `IndexedDB` local delivery queue (with monotonic sequence numbers and offline Undo pop), online auto-sync worker, typed `api-client.ts` scoring methods, and `useScorer` hook managing optimistic state, strike rotation, and sync status.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-06` [UI Views]: Mobile-First Live Scorer, Wicket Sheet & Sync Status Pill
 - **Spec Ref:** [`docs/PRD.md`](../PRD.md) *(FEAT-03)*, [`docs/api/scoring.md`](../api/scoring.md)

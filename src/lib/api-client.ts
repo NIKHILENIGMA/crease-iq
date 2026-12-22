@@ -9,6 +9,14 @@ import type {
   MatchSummaryDto,
   UpdateMatchStatusInput,
 } from '@/lib/validators/matches';
+import type {
+  InningsTotalsDto,
+  ScorerStateDto,
+  SyncDeliveriesInput,
+  SyncDeliveriesResultDto,
+  UndoDeliveryResultDto,
+  UpdateLastDeliveryInput,
+} from '@/lib/validators/scoring';
 
 export class ApiClientError extends Error {
   readonly code: ApiErrorCode;
@@ -65,4 +73,55 @@ export function updateMatchStatusRequest(
     method: 'PATCH',
     body: JSON.stringify(input),
   });
+}
+
+export function fetchScorerState(matchId: string): Promise<ScorerStateDto> {
+  return apiFetch<ScorerStateDto>(`/api/v1/matches/${matchId}/scorer-state`);
+}
+
+export function syncInningsDeliveries(
+  matchId: string,
+  inningsId: string,
+  input: SyncDeliveriesInput,
+): Promise<SyncDeliveriesResultDto> {
+  return apiFetch<SyncDeliveriesResultDto>(
+    `/api/v1/matches/${matchId}/innings/${inningsId}/deliveries/sync`,
+    {
+      method: 'POST',
+      body: JSON.stringify(input),
+    },
+  );
+}
+
+export function undoInningsDelivery(
+  matchId: string,
+  inningsId: string,
+): Promise<UndoDeliveryResultDto> {
+  return apiFetch<UndoDeliveryResultDto>(`/api/v1/matches/${matchId}/innings/${inningsId}/undo`, {
+    method: 'POST',
+  });
+}
+
+export function updateLastInningsDelivery(
+  matchId: string,
+  inningsId: string,
+  input: UpdateLastDeliveryInput,
+): Promise<InningsTotalsDto> {
+  return apiFetch<InningsTotalsDto>(
+    `/api/v1/matches/${matchId}/innings/${inningsId}/last-delivery`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify(input),
+    },
+  );
+}
+
+export function completeInningsRequest(
+  matchId: string,
+  inningsId: string,
+): Promise<{ inningsTotals: InningsTotalsDto; matchStatus: 'live' | 'completed' }> {
+  return apiFetch<{ inningsTotals: InningsTotalsDto; matchStatus: 'live' | 'completed' }>(
+    `/api/v1/matches/${matchId}/innings/${inningsId}/complete`,
+    { method: 'POST' },
+  );
 }
