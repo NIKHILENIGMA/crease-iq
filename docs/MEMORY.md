@@ -35,3 +35,22 @@
 - **Error Codes (`src/lib/http/envelope.ts`):** `ApiErrorCode` uses `'CONFLICT'` (with HTTP `422` for invalid state transitions) rather than `'INVALID_STATE'`.
 - **Biome `noArrayIndexKey` & Windows CRLF:** Dynamic form lists must use stable draft IDs rather than array indices. On Windows with `core.autocrlf = true`, `pnpm lint` (`biome check .`) can flag pre-existing CRLF files; run `pnpm exec biome check --write` on modified files.
 - **Next Up:** Slice `003` (`FEAT-03` — Mobile-First Live Ball-by-Ball Scorer & Offline Sync).
+
+---
+
+## 2026-12-22 — Slice `003` (`FEAT-03`)
+
+### Completed
+- **Slice `003` (`FEAT-03` — Mobile-First Live Ball-by-Ball Scorer & Offline Sync):**
+  - Added `extra_type` and `wicket_type` enums plus `deliveries` table (`src/db/schema/deliveries.ts`, migration `0003_add_deliveries.sql`) with `UNIQUE(client_event_id)` and `UNIQUE(innings_id, sequence_number)`.
+  - Added Zod validation & DTOs in `src/lib/validators/scoring.ts` enforcing extra/wicket consistency and excluding `retired_hurt` from counted wickets.
+  - Implemented `getScorerState`, transactional idempotent `syncDeliveries`, soft-delete `undoLastDelivery`, `completeInnings`, and Coach-only `updateLastDelivery` in `src/lib/services/scoring.service.ts` (including 2nd-innings `targetRuns` chase auto-completion).
+  - Wired `/api/v1/matches/[matchId]/scorer-state`, `/deliveries/sync`, `/undo`, `/last-delivery`, and `/complete` routes.
+  - Built `IndexedDB` (`idb`) delivery queue (`src/lib/offline/delivery-queue.ts`) and `useScorer` hook (`src/hooks/use-scorer.ts`) with offline-first Undo and automatic reconnect sync.
+  - Built mobile-first `/teams/[teamId]/matches/[matchId]/score` (`live-scorer.tsx`, `wicket-sheet.tsx`, `bowler-sheet.tsx` with previous-bowler lock, chase counter + win/tie result banner) and unified the Squad Roster (`roster-manager.tsx`) into a single card list with circular avatars, emails, and specialties.
+  - Added 6 Vitest unit tests in `tests/scoring-sync.test.ts` (21/21 total passing across 3 suites) on branch `feat/live-ball-scorer`.
+
+### Additional Conventions & Gotchas
+- **Sequence Numbers After Soft-Delete Undo:** Because `deliveries_innings_sequence_uidx` covers all rows including `is_deleted = true`, `syncDeliveries` filters out already-synced `clientEventId`s first and assigns `sequenceNumber` from `MAX(sequence_number)` (across all rows) inside the transaction.
+- **Modal State Reset on Open:** `WicketSheet` and `LastDeliveryEditor` should be conditionally mounted when open (and/or reset via `useEffect` on `open`) so stale `striker.id` state from an earlier over is never reused.
+- **Next Up:** Slice `004` (`FEAT-04` — Live Match Scoreboard & Privacy-Enforced Scorecard).
