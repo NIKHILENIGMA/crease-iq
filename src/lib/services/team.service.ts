@@ -137,12 +137,15 @@ export async function getTeamRoster(
       teamId: playerProfiles.teamId,
       userId: playerProfiles.userId,
       displayName: playerProfiles.displayName,
+      email: user.email,
+      imageUrl: user.image,
       jerseyNumber: playerProfiles.jerseyNumber,
       battingStyle: playerProfiles.battingStyle,
       bowlingStyle: playerProfiles.bowlingStyle,
       isActive: playerProfiles.isActive,
     })
     .from(playerProfiles)
+    .leftJoin(user, eq(playerProfiles.userId, user.id))
     .where(eq(playerProfiles.teamId, teamId));
 
   if (callerRole !== 'coach') {

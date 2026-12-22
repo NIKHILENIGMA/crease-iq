@@ -49,6 +49,8 @@ export interface PlayerProfileDto {
   teamId: string;
   userId: string | null;
   displayName: string;
+  email: string | null;
+  imageUrl: string | null;
   jerseyNumber: number | null;
   battingStyle: string | null;
   bowlingStyle: string | null;

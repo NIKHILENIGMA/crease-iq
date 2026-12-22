@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   useCreateInviteMutation,
@@ -8,7 +8,23 @@ import {
   useUpdateMemberRoleMutation,
 } from '@/hooks/use-teams';
 import { ApiClientError } from '@/lib/api-client';
-import type { TeamRole } from '@/lib/validators/teams';
+import type { PlayerProfileDto, TeamMemberDto, TeamRole } from '@/lib/validators/teams';
+
+function getPlayerSpecialty(player: PlayerProfileDto): string {
+  const hasBat = Boolean(player.battingStyle?.trim());
+  const hasBowl = Boolean(player.bowlingStyle?.trim());
+  if (hasBat && hasBowl) return 'All-rounder';
+  if (hasBat) return 'Batsman';
+  if (hasBowl) return 'Bowler';
+  return 'Player';
+}
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 0) return '?';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0] ?? ''}${parts[parts.length - 1][0] ?? ''}`.toUpperCase();
+}
 
 export function RosterManager({ teamId }: { teamId: string }) {
   const { data, isLoading, isError, error } = useTeamRosterQuery(teamId);
@@ -40,6 +56,14 @@ export function RosterManager({ teamId }: { teamId: string }) {
       setActionError(err instanceof ApiClientError ? err.message : 'Unable to update member role');
     }
   }
+
+  const membersByUserId = useMemo(() => {
+    const map = new Map<string, TeamMemberDto>();
+    for (const member of data?.members ?? []) {
+      map.set(member.userId, member);
+    }
+    return map;
+  }, [data?.members]);
 
   if (isLoading) {
     return (
@@ -110,62 +134,71 @@ export function RosterManager({ teamId }: { teamId: string }) {
           </div>
         ) : (
           <div className="divide-y rounded-xl border bg-card">
-            {data.players.map((player) => (
-              <div
-                key={player.id}
-                className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
-              >
-                <div>
-                  <p className="font-medium">
-                    {player.displayName}
-                    {player.jerseyNumber !== null ? ` #${player.jerseyNumber}` : ''}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {[player.battingStyle, player.bowlingStyle].filter(Boolean).join(' · ') ||
-                      'Squad member'}
-                  </p>
+            {data.players.map((player) => {
+              const member = player.userId ? membersByUserId.get(player.userId) : undefined;
+              const email = member?.email ?? player.email;
+              const specialty = getPlayerSpecialty(player);
+
+              return (
+                <div
+                  key={player.id}
+                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    {player.imageUrl ? (
+                      <img
+                        src={player.imageUrl}
+                        alt={player.displayName}
+                        className="h-10 w-10 shrink-0 rounded-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground">
+                        {getInitials(player.displayName)}
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="truncate font-medium">
+                          {player.displayName}
+                          {player.jerseyNumber !== null ? ` #${player.jerseyNumber}` : ''}
+                        </p>
+                        <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                          {specialty}
+                        </span>
+                      </div>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {email ?? 'No email linked'}
+                      </p>
+                    </div>
+                  </div>
+
+                  {isCoach && member ? (
+                    member.role === 'coach' ? (
+                      <span className="rounded-full bg-primary/15 px-2.5 py-1 text-xs font-medium text-primary">
+                        Coach
+                      </span>
+                    ) : (
+                      <select
+                        aria-label={`Role for ${player.displayName}`}
+                        value={member.role}
+                        disabled={updateRole.isPending}
+                        onChange={(e) =>
+                          handleRoleChange(member.memberId, e.target.value as TeamRole)
+                        }
+                        className="rounded-md border bg-background px-3 py-1.5 text-sm capitalize"
+                      >
+                        <option value="coach">Coach</option>
+                        <option value="scorer">Scorer</option>
+                        <option value="player">Player</option>
+                      </select>
+                    )
+                  ) : null}
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </section>
-
-      {isCoach ? (
-        <section className="space-y-3">
-          <h2 className="text-lg font-semibold">Team Roles & Scorers ({data.members.length})</h2>
-          <div className="divide-y rounded-xl border bg-card">
-            {data.members.map((member) => (
-              <div
-                key={member.memberId}
-                className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
-              >
-                <div>
-                  <p className="font-medium">{member.name}</p>
-                  <p className="text-xs text-muted-foreground">{member.email}</p>
-                </div>
-                {member.role === 'coach' ? (
-                  <span className="rounded-full bg-primary/15 px-2.5 py-1 text-xs font-medium text-primary">
-                    Coach
-                  </span>
-                ) : (
-                  <select
-                    aria-label={`Role for ${member.name}`}
-                    value={member.role}
-                    disabled={updateRole.isPending}
-                    onChange={(e) => handleRoleChange(member.memberId, e.target.value as TeamRole)}
-                    className="rounded-md border bg-background px-3 py-1.5 text-sm capitalize"
-                  >
-                    <option value="coach">Coach</option>
-                    <option value="scorer">Scorer</option>
-                    <option value="player">Player</option>
-                  </select>
-                )}
-              </div>
-            ))}
-          </div>
-        </section>
-      ) : null}
     </div>
   );
 }
