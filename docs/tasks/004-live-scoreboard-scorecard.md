@@ -50,7 +50,7 @@ Team members (`coach`, `scorer`, and `player`) can open any match to follow the 
 | Task | Layer | Title | Status |
 |---|---|---|---|
 | `TASK-01` | Contracts | Live Scoreboard & Privacy-Enforced Scorecard DTOs | `COMPLETED` |
-| `TASK-02` | Services | Live Scoreboard, Scorecard Aggregation & Privacy Projection Service | `TO_DO` |
+| `TASK-02` | Services | Live Scoreboard, Scorecard Aggregation & Privacy Projection Service | `COMPLETED` |
 | `TASK-03` | API Routes | `GET /live` and `GET /scorecard` Endpoints with `no-store` Headers | `TO_DO` |
 | `TASK-04` | Client State | Typed Fetcher & 4s Smart-Polling Scoreboard/Scorecard Hooks | `TO_DO` |
 | `TASK-05` | UI Views | Match Scoreboard & Scorecard Page, Tabs & Empty/Loading/Error States | `TO_DO` |
@@ -72,7 +72,7 @@ Team members (`coach`, `scorer`, and `player`) can open any match to follow the 
   - `src/lib/services/scoreboard.service.ts`
 - **Goal:** Implement `getLiveScoreboard` and `getMatchScorecard` with team membership guards, accurate cricket delivery aggregation (extras, overs `X.Y`, SR, economy, `retired_hurt`, fielding credits), and strict server-side projection stripping individual/teammate/placeholder lines when `caller.role === 'player'`.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-03` [API Routes]: `GET /live` and `GET /scorecard` Endpoints with `no-store` Headers
 - **Spec Ref:** [`docs/api/matches.md`](../api/matches.md), [`docs/api/README.md`](../api/README.md)
