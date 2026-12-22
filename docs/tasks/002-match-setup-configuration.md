@@ -53,7 +53,7 @@ Coaches can configure cricket matches for their team with flexible over limits (
 | `TASK-01` | Data Layer | Matches, Phases, Squads & Innings Schema + Migration | `COMPLETED` |
 | `TASK-02` | Contracts | Match Creation, Phase, Squad & Status Zod Schemas | `COMPLETED` |
 | `TASK-03` | Services | Match Creation, Listing & Status Transition Services | `COMPLETED` |
-| `TASK-04` | API Routes | `/api/v1/teams/[teamId]/matches` & `/api/v1/matches/[matchId]/status` | `TO_DO` |
+| `TASK-04` | API Routes | `/api/v1/teams/[teamId]/matches` & `/api/v1/matches/[matchId]/status` | `COMPLETED` |
 | `TASK-05` | Client State | Match API Client Methods & TanStack Query Hooks | `TO_DO` |
 | `TASK-06` | UI Views | Match List, Match Setup Wizard & Status Controls | `TO_DO` |
 | `TASK-07` | Verification | Dedicated Unit Tests (Phases, Squads, Transitions) & Build Check | `TO_DO` |
@@ -93,7 +93,7 @@ Coaches can configure cricket matches for their team with flexible over limits (
   - `src/app/api/v1/matches/[matchId]/status/route.ts`
 - **Goal:** Wire `GET` & `POST` `/api/v1/teams/[teamId]/matches` and `PATCH` `/api/v1/matches/[matchId]/status` with session guards, RBAC checks, Zod validation, and uniform `{ data }` / `{ error }` JSON responses.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-05` [Client State]: Match API Client Methods & TanStack Query Hooks
 - **Spec Ref:** [`docs/api/matches.md`](../api/matches.md)
