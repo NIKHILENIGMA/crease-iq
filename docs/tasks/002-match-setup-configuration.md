@@ -2,10 +2,10 @@
 
 - **Feature ID:** `FEAT-02`
 - **Phase / Priority:** `Phase 1: MVP Core / P0`
-- **Status:** `In Progress` *(`implement` sets `In Progress` when TASK-01 starts and `Completed` when all tasks are `COMPLETED`)*
+- **Status:** `Completed`
 - **Derived From:** [`docs/PRD.md`](../PRD.md), [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md)
 - **Started:** `2026-12-22`
-- **Completed:** `—`
+- **Completed:** `2026-12-22`
 
 ---
 
@@ -56,7 +56,7 @@ Coaches can configure cricket matches for their team with flexible over limits (
 | `TASK-04` | API Routes | `/api/v1/teams/[teamId]/matches` & `/api/v1/matches/[matchId]/status` | `COMPLETED` |
 | `TASK-05` | Client State | Match API Client Methods & TanStack Query Hooks | `COMPLETED` |
 | `TASK-06` | UI Views | Match List, Match Setup Wizard & Status Controls | `COMPLETED` |
-| `TASK-07` | Verification | Dedicated Unit Tests (Phases, Squads, Transitions) & Build Check | `TO_DO` |
+| `TASK-07` | Verification | Dedicated Unit Tests (Phases, Squads, Transitions) & Build Check | `COMPLETED` |
 
 ---
 
@@ -121,16 +121,22 @@ Coaches can configure cricket matches for their team with flexible over limits (
   - `tests/matches-setup.test.ts`
 - **Goal:** Verify contiguous phase validation, default single-phase fallback, disjoint `intra_squad` / min-2-player squad rules, and valid/invalid match status transitions in a dedicated Vitest suite plus full production build.
 - **Verification Command:** `pnpm test && pnpm build`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ---
 
 ## 5. Where We Ended & Continuity Notes
 *(Filled by `implement` once all tasks are complete)*
 
-- **Final Status:** `—`
+- **Final Status:** `Completed` (`2026-12-22`)
 - **Files Modified / Created:**
-  - `—`
+  - `src/db/schema/matches.ts`, `src/db/schema/index.ts`, `src/db/migrations/0002_add_matches.sql`
+  - `src/lib/validators/matches.ts`
+  - `src/lib/services/match.service.ts`
+  - `src/app/api/v1/teams/[teamId]/matches/route.ts`, `src/app/api/v1/matches/[matchId]/status/route.ts`
+  - `src/lib/api-client.ts`, `src/hooks/use-matches.ts`
+  - `src/app/(dashboard)/teams/[teamId]/matches/page.tsx`, `src/app/(dashboard)/teams/[teamId]/matches/new/page.tsx`, `src/components/matches/match-list.tsx`, `src/components/matches/match-setup-form.tsx`
+  - `tests/matches-setup.test.ts`
 - **Known Limitations / Deferred to Future Slices:**
-  - `—`
+  - Live ball-by-ball scoring & offline IndexedDB sync (`FEAT-03`); live scoreboard & privacy-filtered scorecard (`FEAT-04`); analytics (`FEAT-05`).
 - **Recommended Next Slice:** `003-live-ball-scorer.md` (`FEAT-03`)
