@@ -54,7 +54,7 @@ Coaches can configure cricket matches for their team with flexible over limits (
 | `TASK-02` | Contracts | Match Creation, Phase, Squad & Status Zod Schemas | `COMPLETED` |
 | `TASK-03` | Services | Match Creation, Listing & Status Transition Services | `COMPLETED` |
 | `TASK-04` | API Routes | `/api/v1/teams/[teamId]/matches` & `/api/v1/matches/[matchId]/status` | `COMPLETED` |
-| `TASK-05` | Client State | Match API Client Methods & TanStack Query Hooks | `TO_DO` |
+| `TASK-05` | Client State | Match API Client Methods & TanStack Query Hooks | `COMPLETED` |
 | `TASK-06` | UI Views | Match List, Match Setup Wizard & Status Controls | `TO_DO` |
 | `TASK-07` | Verification | Dedicated Unit Tests (Phases, Squads, Transitions) & Build Check | `TO_DO` |
 
@@ -102,7 +102,7 @@ Coaches can configure cricket matches for their team with flexible over limits (
   - `src/hooks/use-matches.ts`
 - **Goal:** Add typed match fetchers and TanStack Query hooks (`useTeamMatches`, `useCreateMatch`, `useUpdateMatchStatus`) with query cache invalidation.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-06` [UI Views]: Match List, Match Setup Wizard & Status Controls
 - **Spec Ref:** [`docs/PRD.md`](../PRD.md) *(FEAT-02)*, [`docs/api/matches.md`](../api/matches.md)
