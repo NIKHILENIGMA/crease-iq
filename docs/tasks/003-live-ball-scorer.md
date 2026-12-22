@@ -53,7 +53,7 @@ Scorers and Coaches can score live matches ball-by-ball from a one-thumb mobile 
 | `TASK-01` | Data Layer | Deliveries Schema, Enums & Migration | `COMPLETED` |
 | `TASK-02` | Contracts | Delivery Sync, Undo & Last-Delivery Zod Schemas | `COMPLETED` |
 | `TASK-03` | Services | Scoring Rules, Idempotent Sync, Undo & Innings Service | `COMPLETED` |
-| `TASK-04` | API Routes | Scorer State, Sync, Undo, Last-Delivery & Complete Innings Routes | `TO_DO` |
+| `TASK-04` | API Routes | Scorer State, Sync, Undo, Last-Delivery & Complete Innings Routes | `COMPLETED` |
 | `TASK-05` | Client State | IndexedDB Delivery Queue, Sync Worker & Scorer Hooks | `TO_DO` |
 | `TASK-06` | UI Views | Mobile-First Live Scorer, Wicket Sheet & Sync Status Pill | `TO_DO` |
 | `TASK-07` | Verification | Dedicated Unit Tests (Cricket Rules, Idempotency, Undo, RBAC) & Build | `TO_DO` |
@@ -96,7 +96,7 @@ Scorers and Coaches can score live matches ball-by-ball from a one-thumb mobile 
   - `src/app/api/v1/matches/[matchId]/innings/[inningsId]/complete/route.ts`
 - **Goal:** Wire the scorer hydration, batch sync, undo, Coach-only last-delivery edit, and innings-completion endpoints with session/RBAC guards, Zod validation, and uniform `{ data }` / `{ error }` JSON envelopes.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-05` [Client State]: IndexedDB Delivery Queue, Sync Worker & Scorer Hooks
 - **Spec Ref:** [`docs/api/scoring.md`](../api/scoring.md), [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md)
