@@ -81,10 +81,9 @@ function TeamsContent() {
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
             {teams.map((team) => (
-              <Link
+              <div
                 key={team.teamId}
-                href={`/teams/${team.teamId}/roster`}
-                className="flex items-center justify-between rounded-xl border bg-card p-4 shadow-sm transition hover:border-primary/50"
+                className="flex flex-col justify-between gap-3 rounded-xl border bg-card p-4 shadow-sm"
               >
                 <div className="flex items-center gap-3">
                   {team.logoUrl ? (
@@ -106,8 +105,29 @@ function TeamsContent() {
                     <p className="text-xs capitalize text-muted-foreground">Role: {team.role}</p>
                   </div>
                 </div>
-                <span className="text-xs font-medium text-primary">Open roster →</span>
-              </Link>
+                <div className="flex flex-wrap items-center gap-2 border-t pt-3">
+                  <Link
+                    href={`/teams/${team.teamId}/roster`}
+                    className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                  >
+                    Roster
+                  </Link>
+                  <Link
+                    href={`/teams/${team.teamId}/matches`}
+                    className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                  >
+                    Matches
+                  </Link>
+                  {team.role === 'coach' ? (
+                    <Link
+                      href={`/teams/${team.teamId}/matches/new`}
+                      className={buttonVariants({ size: 'sm' })}
+                    >
+                      Create match
+                    </Link>
+                  ) : null}
+                </div>
+              </div>
             ))}
           </div>
         )}

@@ -144,17 +144,23 @@ export function RosterManager({ teamId }: { teamId: string }) {
                   <p className="font-medium">{member.name}</p>
                   <p className="text-xs text-muted-foreground">{member.email}</p>
                 </div>
-                <select
-                  aria-label={`Role for ${member.name}`}
-                  value={member.role}
-                  disabled={updateRole.isPending}
-                  onChange={(e) => handleRoleChange(member.memberId, e.target.value as TeamRole)}
-                  className="rounded-md border bg-background px-3 py-1.5 text-sm capitalize"
-                >
-                  <option value="coach">Coach</option>
-                  <option value="scorer">Scorer</option>
-                  <option value="player">Player</option>
-                </select>
+                {member.role === 'coach' ? (
+                  <span className="rounded-full bg-primary/15 px-2.5 py-1 text-xs font-medium text-primary">
+                    Coach
+                  </span>
+                ) : (
+                  <select
+                    aria-label={`Role for ${member.name}`}
+                    value={member.role}
+                    disabled={updateRole.isPending}
+                    onChange={(e) => handleRoleChange(member.memberId, e.target.value as TeamRole)}
+                    className="rounded-md border bg-background px-3 py-1.5 text-sm capitalize"
+                  >
+                    <option value="coach">Coach</option>
+                    <option value="scorer">Scorer</option>
+                    <option value="player">Player</option>
+                  </select>
+                )}
               </div>
             ))}
           </div>
