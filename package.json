@@ -14,7 +14,9 @@
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
-    "prepare": "husky"
+    "prepare": "husky",
+    "up": "docker compose up -d",
+    "down": "docker compose down"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
@@ -42,16 +44,16 @@
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^20.19.43",
     "@types/pg": "^8.23.1",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "drizzle-kit": "^0.31.11",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.1",
     "tailwindcss": "4.3.3",
-    "typescript": "^5",
+    "typescript": "^5.9.3",
     "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@12.3.4"
