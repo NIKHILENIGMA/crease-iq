@@ -51,7 +51,7 @@ Coaches can configure cricket matches for their team with flexible over limits (
 | Task | Layer | Title | Status |
 |---|---|---|---|
 | `TASK-01` | Data Layer | Matches, Phases, Squads & Innings Schema + Migration | `COMPLETED` |
-| `TASK-02` | Contracts | Match Creation, Phase, Squad & Status Zod Schemas | `TO_DO` |
+| `TASK-02` | Contracts | Match Creation, Phase, Squad & Status Zod Schemas | `COMPLETED` |
 | `TASK-03` | Services | Match Creation, Listing & Status Transition Services | `TO_DO` |
 | `TASK-04` | API Routes | `/api/v1/teams/[teamId]/matches` & `/api/v1/matches/[matchId]/status` | `TO_DO` |
 | `TASK-05` | Client State | Match API Client Methods & TanStack Query Hooks | `TO_DO` |
@@ -76,7 +76,7 @@ Coaches can configure cricket matches for their team with flexible over limits (
   - `src/lib/validators/matches.ts`
 - **Goal:** Define Zod schemas and inferred DTOs for `POST /teams/:teamId/matches` (contiguous `1..oversLimit` phase validation, min 2 players/side, disjoint `intra_squad` validation, default single-phase handling) and `PATCH /matches/:matchId/status`.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-03` [Services]: Match Creation, Listing & Status Transition Services
 - **Spec Ref:** [`docs/SCHEMA_MODEL.md`](../SCHEMA_MODEL.md), [`docs/api/matches.md`](../api/matches.md)
