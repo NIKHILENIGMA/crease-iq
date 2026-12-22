@@ -17,3 +17,21 @@
 - **Better Auth `invitation` Schema:** Better Auth 1.7.31 `organization()` plugin requires `invitation.createdAt` (`created_at`).
 - **Drizzle Migration Naming:** Always pass `--name=<descriptive_slug>` when running `pnpm db:generate` (e.g. `pnpm db:generate -- --name=add_matches`).
 - **shadcn/ui v4 + Next.js 16:** `Button` uses Base UI (no `asChild` prop—use `buttonVariants(...)` on `<Link>`). Client components using `useSearchParams()` or `useParams()` must be wrapped in `<Suspense>` for `next build`.
+
+---
+
+## 2026-12-22 — Slice `002` (`FEAT-02`)
+
+### Completed
+- **Slice `002` (`FEAT-02` — Match Setup & Flexible Format Configuration):**
+  - Added `match_type`, `match_status`, and `innings_side` enums plus `matches`, `match_phases`, `match_squads`, and `innings` tables (`src/db/schema/matches.ts`, migration `0002_add_matches.sql`).
+  - Added Zod validation & DTOs in `src/lib/validators/matches.ts` enforcing contiguous `1..oversLimit` phases (defaulting to single `Full Innings` when omitted), minimum 2 players/side, and disjoint `squadA`/`squadB` in `intra_squad` mode.
+  - Implemented `createMatch`, `listTeamMatches`, and `updateMatchStatus` (`scheduled` ➔ `live` initializes `innings` 1 & 2) in `src/lib/services/match.service.ts`.
+  - Wired `GET`/`POST /api/v1/teams/[teamId]/matches` and `PATCH /api/v1/matches/[matchId]/status`, plus typed `api-client.ts` helpers and `src/hooks/use-matches.ts`.
+  - Built mobile-first `/teams/[teamId]/matches` and `/teams/[teamId]/matches/new` views (`match-list.tsx`, `match-setup-form.tsx`), added **Matches** / **Create match** navigation buttons on `/teams` and `/teams/[teamId]/roster`, and replaced the role `<select>` with a `Coach` badge for coach accounts in `roster-manager.tsx`.
+  - Added 8 Vitest unit tests in `tests/matches-setup.test.ts` (15/15 total passing across both suites) and merged `feat/match-setup-squads` into `main`.
+
+### Additional Conventions & Gotchas
+- **Error Codes (`src/lib/http/envelope.ts`):** `ApiErrorCode` uses `'CONFLICT'` (with HTTP `422` for invalid state transitions) rather than `'INVALID_STATE'`.
+- **Biome `noArrayIndexKey` & Windows CRLF:** Dynamic form lists must use stable draft IDs rather than array indices. On Windows with `core.autocrlf = true`, `pnpm lint` (`biome check .`) can flag pre-existing CRLF files; run `pnpm exec biome check --write` on modified files.
+- **Next Up:** Slice `003` (`FEAT-03` — Mobile-First Live Ball-by-Ball Scorer & Offline Sync).
