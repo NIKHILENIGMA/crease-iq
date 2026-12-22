@@ -26,6 +26,7 @@ export function computeInningsTotals(
   }>,
   oversLimit: number,
   battingSquadCount: number,
+  targetRuns?: number,
 ): InningsTotalsDto {
   let totalRuns = 0;
   let totalWickets = 0;
@@ -44,7 +45,8 @@ export function computeInningsTotals(
 
   const maxBalls = oversLimit * 6;
   const allOutWickets = battingSquadCount >= 2 ? battingSquadCount - 1 : Number.MAX_SAFE_INTEGER;
-  const isCompleted = legalBalls >= maxBalls || totalWickets >= allOutWickets;
+  const chaseCompleted = targetRuns !== undefined && totalRuns >= targetRuns;
+  const isCompleted = legalBalls >= maxBalls || totalWickets >= allOutWickets || chaseCompleted;
 
   return { totalRuns, totalWickets, legalBalls, isCompleted };
 }
@@ -213,29 +215,51 @@ export async function syncDeliveries(
     .where(and(eq(matchSquads.matchId, matchId), eq(matchSquads.side, inningsRow.battingSide)));
 
   return db.transaction(async (tx) => {
-    const inserted = await tx
-      .insert(deliveries)
-      .values(
-        input.deliveries.map((d) => ({
-          inningsId,
-          clientEventId: d.clientEventId,
-          sequenceNumber: d.sequenceNumber,
-          overNumber: d.overNumber,
-          ballInOver: d.ballInOver,
-          strikerSquadId: d.strikerSquadId,
-          nonStrikerSquadId: d.nonStrikerSquadId,
-          bowlerSquadId: d.bowlerSquadId,
-          runsBatter: d.runsBatter,
-          runsExtras: d.runsExtras,
-          extraType: d.extraType,
-          wicketType: d.wicketType,
-          dismissedSquadId: d.dismissedSquadId,
-          fielderSquadId: d.fielderSquadId,
-          isLegalDelivery: isLegalDelivery(d.extraType),
-        })),
-      )
-      .onConflictDoNothing({ target: deliveries.clientEventId })
-      .returning({ clientEventId: deliveries.clientEventId });
+    const incomingIds = input.deliveries.map((d) => d.clientEventId);
+    const existingRows = await tx
+      .select({ clientEventId: deliveries.clientEventId })
+      .from(deliveries)
+      .where(inArray(deliveries.clientEventId, incomingIds));
+    const existingIdSet = new Set(existingRows.map((row) => row.clientEventId));
+
+    const newDeliveries = input.deliveries
+      .filter((d) => !existingIdSet.has(d.clientEventId))
+      .sort((a, b) => a.sequenceNumber - b.sequenceNumber);
+
+    let inserted: Array<{ clientEventId: string }> = [];
+    if (newDeliveries.length > 0) {
+      const [latestRow] = await tx
+        .select({ sequenceNumber: deliveries.sequenceNumber })
+        .from(deliveries)
+        .where(eq(deliveries.inningsId, inningsId))
+        .orderBy(desc(deliveries.sequenceNumber))
+        .limit(1);
+      const baseSeq = latestRow?.sequenceNumber ?? 0;
+
+      inserted = await tx
+        .insert(deliveries)
+        .values(
+          newDeliveries.map((d, index) => ({
+            inningsId,
+            clientEventId: d.clientEventId,
+            sequenceNumber: baseSeq + index + 1,
+            overNumber: d.overNumber,
+            ballInOver: d.ballInOver,
+            strikerSquadId: d.strikerSquadId,
+            nonStrikerSquadId: d.nonStrikerSquadId,
+            bowlerSquadId: d.bowlerSquadId,
+            runsBatter: d.runsBatter,
+            runsExtras: d.runsExtras,
+            extraType: d.extraType,
+            wicketType: d.wicketType,
+            dismissedSquadId: d.dismissedSquadId,
+            fielderSquadId: d.fielderSquadId,
+            isLegalDelivery: isLegalDelivery(d.extraType),
+          })),
+        )
+        .onConflictDoNothing({ target: deliveries.clientEventId })
+        .returning({ clientEventId: deliveries.clientEventId });
+    }
 
     const activeRows = await tx
       .select({
@@ -247,7 +271,24 @@ export async function syncDeliveries(
       .from(deliveries)
       .where(and(eq(deliveries.inningsId, inningsId), eq(deliveries.isDeleted, false)));
 
-    const totals = computeInningsTotals(activeRows, match.oversLimit, battingSquadRows.length);
+    let targetRuns: number | undefined;
+    if (inningsRow.inningsNumber === 2) {
+      const [firstInnings] = await tx
+        .select({ totalRuns: innings.totalRuns })
+        .from(innings)
+        .where(and(eq(innings.matchId, matchId), eq(innings.inningsNumber, 1)))
+        .limit(1);
+      if (firstInnings) {
+        targetRuns = firstInnings.totalRuns + 1;
+      }
+    }
+
+    const totals = computeInningsTotals(
+      activeRows,
+      match.oversLimit,
+      battingSquadRows.length,
+      targetRuns,
+    );
 
     await tx
       .update(innings)
@@ -329,7 +370,24 @@ export async function undoLastDelivery(
       .from(deliveries)
       .where(and(eq(deliveries.inningsId, inningsId), eq(deliveries.isDeleted, false)));
 
-    const totals = computeInningsTotals(activeRows, match.oversLimit, battingSquadRows.length);
+    let targetRuns: number | undefined;
+    if (inningsRow.inningsNumber === 2) {
+      const [firstInnings] = await tx
+        .select({ totalRuns: innings.totalRuns })
+        .from(innings)
+        .where(and(eq(innings.matchId, matchId), eq(innings.inningsNumber, 1)))
+        .limit(1);
+      if (firstInnings) {
+        targetRuns = firstInnings.totalRuns + 1;
+      }
+    }
+
+    const totals = computeInningsTotals(
+      activeRows,
+      match.oversLimit,
+      battingSquadRows.length,
+      targetRuns,
+    );
 
     await tx
       .update(innings)
@@ -457,7 +515,24 @@ export async function updateLastDelivery(
       .from(deliveries)
       .where(and(eq(deliveries.inningsId, inningsId), eq(deliveries.isDeleted, false)));
 
-    const totals = computeInningsTotals(activeRows, match.oversLimit, battingSquadRows.length);
+    let targetRuns: number | undefined;
+    if (inningsRow.inningsNumber === 2) {
+      const [firstInnings] = await tx
+        .select({ totalRuns: innings.totalRuns })
+        .from(innings)
+        .where(and(eq(innings.matchId, matchId), eq(innings.inningsNumber, 1)))
+        .limit(1);
+      if (firstInnings) {
+        targetRuns = firstInnings.totalRuns + 1;
+      }
+    }
+
+    const totals = computeInningsTotals(
+      activeRows,
+      match.oversLimit,
+      battingSquadRows.length,
+      targetRuns,
+    );
 
     await tx
       .update(innings)

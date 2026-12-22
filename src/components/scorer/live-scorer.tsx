@@ -3,11 +3,24 @@
 import { ArrowLeftRight, CheckCircle2, CloudOff, RefreshCw, Undo2 } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { LastDeliveryEditor } from '@/components/scorer/last-delivery-editor';
+import { BowlerSheet } from '@/components/scorer/bowler-sheet';
 import { WicketSheet } from '@/components/scorer/wicket-sheet';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { type SyncStatus, shouldAutoRotateStrike, useScorer } from '@/hooks/use-scorer';
-import type { ExtraType, ScorerDeliveryDto, WicketType } from '@/lib/validators/scoring';
+import type { InningsSide } from '@/lib/validators/matches';
+import type {
+  ExtraType,
+  ScorerDeliveryDto,
+  ScorerStateDto,
+  WicketType,
+} from '@/lib/validators/scoring';
+
+function formatSideName(side: InningsSide, match: ScorerStateDto['match']): string {
+  if (side === 'squad_a') return 'Squad A';
+  if (side === 'squad_b') return 'Squad B';
+  if (side === 'away') return match.opponentName ?? 'Away';
+  return 'Home';
+}
 
 const SYNC_BADGE_STYLES: Record<SyncStatus, string> = {
   synced: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
@@ -42,7 +55,6 @@ export function LiveScorer({ teamId, matchId }: { teamId: string; matchId: strin
     undo,
     flushQueue,
     completeInnings,
-    editLastDelivery,
   } = useScorer(matchId);
 
   const [strikerId, setStrikerId] = useState('');
@@ -50,13 +62,60 @@ export function LiveScorer({ teamId, matchId }: { teamId: string; matchId: strin
   const [bowlerId, setBowlerId] = useState('');
   const [selectedExtra, setSelectedExtra] = useState<ExtraType>('none');
   const [wicketOpen, setWicketOpen] = useState(false);
-  const [editLastOpen, setEditLastOpen] = useState(false);
+  const [bowlerPromptOver, setBowlerPromptOver] = useState<number | null>(null);
+  const [previousBowlerId, setPreviousBowlerId] = useState('');
   const [actionError, setActionError] = useState<string | null>(null);
 
   const activeInnings = useMemo(
     () => data?.innings.find((inn) => inn.id === data.activeInningsId) ?? null,
     [data],
   );
+
+  const targetRuns = useMemo(() => {
+    if (!data || !activeInnings || activeInnings.inningsNumber !== 2) return null;
+    const firstInnings = data.innings.find((inn) => inn.inningsNumber === 1);
+    return firstInnings ? firstInnings.totalRuns + 1 : null;
+  }, [data, activeInnings]);
+
+  const isChaseWon = targetRuns !== null && liveTotals.totalRuns >= targetRuns;
+
+  const ballsRemaining = useMemo(() => {
+    if (!data) return 0;
+    return Math.max(0, data.match.oversLimit * 6 - liveTotals.legalBalls);
+  }, [data, liveTotals.legalBalls]);
+
+  const matchResultMessage = useMemo(() => {
+    if (!data || !activeInnings || activeInnings.inningsNumber !== 2) return null;
+    const firstInnings = data.innings.find((inn) => inn.inningsNumber === 1);
+    if (!firstInnings) return null;
+
+    const chasingTeam = formatSideName(activeInnings.battingSide, data.match);
+    const defendingTeam = formatSideName(firstInnings.battingSide, data.match);
+    const target = firstInnings.totalRuns + 1;
+
+    if (liveTotals.totalRuns >= target) {
+      const chasingSquadCount = data.squads.filter(
+        (s) => s.side === activeInnings.battingSide,
+      ).length;
+      const wicketsRemaining = Math.max(1, chasingSquadCount - 1 - liveTotals.totalWickets);
+      return `${chasingTeam} won by ${wicketsRemaining} ${wicketsRemaining === 1 ? 'wicket' : 'wickets'}`;
+    }
+
+    const isInningsDone =
+      activeInnings.isCompleted ||
+      data.match.status === 'completed' ||
+      ballsRemaining === 0 ||
+      liveTotals.totalWickets >=
+        Math.max(1, data.squads.filter((s) => s.side === activeInnings.battingSide).length - 1);
+
+    if (!isInningsDone) return null;
+
+    if (liveTotals.totalRuns === firstInnings.totalRuns) {
+      return 'Match Tied';
+    }
+    const runMargin = firstInnings.totalRuns - liveTotals.totalRuns;
+    return `${defendingTeam} won by ${runMargin} ${runMargin === 1 ? 'run' : 'runs'}`;
+  }, [activeInnings, ballsRemaining, data, liveTotals.totalRuns, liveTotals.totalWickets]);
 
   const battingSquad = useMemo(() => {
     if (!data || !activeInnings) return [];
@@ -125,10 +184,9 @@ export function LiveScorer({ teamId, matchId }: { teamId: string; matchId: strin
 
   const striker = battingSquad.find((p) => p.id === strikerId) ?? battingSquad[0];
   const nonStriker = battingSquad.find((p) => p.id === nonStrikerId) ?? battingSquad[1];
-  const lastDelivery = mergedDeliveries[mergedDeliveries.length - 1] ?? null;
 
   async function handleRunTap(runs: number) {
-    if (!striker || !nonStriker || !bowlerId) {
+    if (!striker || !nonStriker || !bowlerId || !data) {
       setActionError('Select striker, non-striker, and bowler first.');
       return;
     }
@@ -170,6 +228,17 @@ export function LiveScorer({ teamId, matchId }: { teamId: string; matchId: strin
         setStrikerId(nonStriker.id);
         setNonStrikerId(striker.id);
       }
+      const nextRuns = liveTotals.totalRuns + runsBatter + runsExtras;
+      const chaseDone = targetRuns !== null && nextRuns >= targetRuns;
+      if (
+        !chaseDone &&
+        legal &&
+        recorded.ballInOver === 6 &&
+        recorded.overNumber < data.match.oversLimit
+      ) {
+        setPreviousBowlerId(bowlerId);
+        setBowlerPromptOver(recorded.overNumber);
+      }
     }
   }
 
@@ -180,10 +249,10 @@ export function LiveScorer({ teamId, matchId }: { teamId: string; matchId: strin
     runsBatter: number;
     nextBatterSquadId: string | null;
   }) {
-    if (!striker || !nonStriker || !bowlerId) return;
+    if (!striker || !nonStriker || !bowlerId || !data) return;
     setActionError(null);
 
-    await recordDelivery({
+    const recorded = await recordDelivery({
       strikerSquadId: striker.id,
       nonStrikerSquadId: nonStriker.id,
       bowlerSquadId: bowlerId,
@@ -201,6 +270,18 @@ export function LiveScorer({ teamId, matchId }: { teamId: string; matchId: strin
       } else {
         setNonStrikerId(payload.nextBatterSquadId);
       }
+    }
+
+    const nextRuns = liveTotals.totalRuns + payload.runsBatter;
+    const chaseDone = targetRuns !== null && nextRuns >= targetRuns;
+    if (
+      !chaseDone &&
+      recorded &&
+      recorded.ballInOver === 6 &&
+      recorded.overNumber < data.match.oversLimit
+    ) {
+      setPreviousBowlerId(bowlerId);
+      setBowlerPromptOver(recorded.overNumber);
     }
   }
 
@@ -220,6 +301,13 @@ export function LiveScorer({ teamId, matchId }: { teamId: string; matchId: strin
                 ({liveTotals.oversDisplay} / {data.match.oversLimit} ov)
               </span>
             </p>
+            {targetRuns !== null && activeInnings ? (
+              <p className="text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                {matchResultMessage
+                  ? matchResultMessage
+                  : `${formatSideName(activeInnings.battingSide, data.match)} needs ${Math.max(0, targetRuns - liveTotals.totalRuns)} runs in ${ballsRemaining} ${ballsRemaining === 1 ? 'ball' : 'balls'}`}
+              </p>
+            ) : null}
           </div>
 
           <button
@@ -256,11 +344,15 @@ export function LiveScorer({ teamId, matchId }: { teamId: string; matchId: strin
         </div>
       ) : null}
 
-      {!isMatchLive || !activeInnings ? (
+      {!isMatchLive || !activeInnings || isChaseWon || Boolean(matchResultMessage) ? (
         <div className="rounded-xl border border-dashed p-6 text-center">
-          <p className="font-medium">Match status: {data.match.status}</p>
+          <p className="font-medium">
+            {matchResultMessage ?? `Match status: ${data.match.status}`}
+          </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Live scoring is available when the match is live.
+            {matchResultMessage
+              ? `Final score: ${liveTotals.totalRuns}/${liveTotals.totalWickets} (${liveTotals.oversDisplay} ov)`
+              : 'Live scoring is available when the match is live.'}
           </p>
           <div className="mt-4 flex justify-center gap-2">
             <Link
@@ -269,9 +361,6 @@ export function LiveScorer({ teamId, matchId }: { teamId: string; matchId: strin
             >
               Back to matches
             </Link>
-            {data.role === 'coach' && lastDelivery ? (
-              <Button onClick={() => setEditLastOpen(true)}>Edit last ball</Button>
-            ) : null}
           </div>
         </div>
       ) : (
@@ -428,16 +517,6 @@ export function LiveScorer({ teamId, matchId }: { teamId: string; matchId: strin
             >
               End Innings {activeInnings.inningsNumber}
             </Button>
-            {data.role === 'coach' && lastDelivery ? (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setEditLastOpen(true)}
-              >
-                Coach: Edit Last Ball
-              </Button>
-            ) : null}
           </div>
         </>
       )}
@@ -454,14 +533,16 @@ export function LiveScorer({ teamId, matchId }: { teamId: string; matchId: strin
         />
       ) : null}
 
-      {editLastOpen && lastDelivery ? (
-        <LastDeliveryEditor
-          open={editLastOpen}
-          onClose={() => setEditLastOpen(false)}
-          delivery={lastDelivery}
-          battingSquad={battingSquad}
+      {bowlerPromptOver !== null ? (
+        <BowlerSheet
+          open={bowlerPromptOver !== null}
+          overCompleted={bowlerPromptOver}
+          previousBowlerId={previousBowlerId}
           bowlingSquad={bowlingSquad}
-          onSave={editLastDelivery}
+          onSelect={(nextBowlerId) => {
+            setBowlerId(nextBowlerId);
+            setBowlerPromptOver(null);
+          }}
         />
       ) : null}
     </div>

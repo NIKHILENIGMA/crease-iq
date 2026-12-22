@@ -219,6 +219,14 @@ describe('Cricket delivery validation & scoring rules', () => {
     );
     expect(completedByOvers.isCompleted).toBe(true);
     expect(completedByOvers.legalBalls).toBe(6);
+
+    const completedByChase = computeInningsTotals(
+      [{ runsBatter: 6, runsExtras: 0, isLegalDelivery: true, wicketType: 'none' }],
+      20,
+      11,
+      5,
+    );
+    expect(completedByChase.isCompleted).toBe(true);
   });
 
   it('computes next ball position, overs formatting, and strike rotation', () => {
