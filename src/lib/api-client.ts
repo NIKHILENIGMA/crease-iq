@@ -5,6 +5,12 @@ import type {
   ApiSuccessEnvelope,
 } from '@/lib/http/envelope';
 import type {
+  AnalyticsOverviewDto,
+  AnalyticsOverviewQuery,
+  AnalyticsTrendsDto,
+  AnalyticsTrendsQuery,
+} from '@/lib/validators/analytics';
+import type {
   CreateMatchInput,
   MatchSummaryDto,
   UpdateMatchStatusInput,
@@ -137,4 +143,35 @@ export function fetchMatchScorecard(matchId: string): Promise<MatchScorecardDto>
   return apiFetch<MatchScorecardDto>(`/api/v1/matches/${matchId}/scorecard`, {
     cache: 'no-store',
   });
+}
+
+export function fetchAnalyticsOverview(
+  teamId: string,
+  query: AnalyticsOverviewQuery = {},
+): Promise<AnalyticsOverviewDto> {
+  const params = new URLSearchParams();
+  if (query.playerId) params.set('playerId', query.playerId);
+  if (query.matchId) params.set('matchId', query.matchId);
+  if (query.from) params.set('from', query.from);
+  if (query.to) params.set('to', query.to);
+  const qs = params.toString();
+  return apiFetch<AnalyticsOverviewDto>(
+    `/api/v1/teams/${teamId}/analytics/overview${qs ? `?${qs}` : ''}`,
+    { cache: 'no-store' },
+  );
+}
+
+export function fetchAnalyticsTrends(
+  teamId: string,
+  query: Partial<AnalyticsTrendsQuery> = {},
+): Promise<AnalyticsTrendsDto> {
+  const params = new URLSearchParams();
+  if (query.matchId) params.set('matchId', query.matchId);
+  if (query.playerId) params.set('playerId', query.playerId);
+  if (query.lastN !== undefined) params.set('lastN', String(query.lastN));
+  const qs = params.toString();
+  return apiFetch<AnalyticsTrendsDto>(
+    `/api/v1/teams/${teamId}/analytics/trends${qs ? `?${qs}` : ''}`,
+    { cache: 'no-store' },
+  );
 }
