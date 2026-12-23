@@ -54,3 +54,21 @@
 - **Sequence Numbers After Soft-Delete Undo:** Because `deliveries_innings_sequence_uidx` covers all rows including `is_deleted = true`, `syncDeliveries` filters out already-synced `clientEventId`s first and assigns `sequenceNumber` from `MAX(sequence_number)` (across all rows) inside the transaction.
 - **Modal State Reset on Open:** `WicketSheet` and `LastDeliveryEditor` should be conditionally mounted when open (and/or reset via `useEffect` on `open`) so stale `striker.id` state from an earlier over is never reused.
 - **Next Up:** Slice `004` (`FEAT-04` — Live Match Scoreboard & Privacy-Enforced Scorecard).
+
+---
+
+## 2026-12-23 — Slice `004` (`FEAT-04`)
+
+### Completed
+- **Slice `004` (`FEAT-04` — Live Match Scoreboard & Scorecard):**
+  - Added Zod schemas and DTOs in `src/lib/validators/scoreboard.ts` for `GET /live` and `GET /scorecard` (`matchIdParamSchema`, `liveScoreboardResponseSchema`, `matchScorecardResponseSchema`).
+  - Implemented `getLiveScoreboard`, `getMatchScorecard`, `aggregateInningsScorecard`, and `computeMatchResultSummary` in `src/lib/services/scoreboard.service.ts` (handling extras, `X.Y` overs, maidens, excluding byes/leg-byes from bowler runs, excluding `wide` from batter balls faced, and `retired_hurt`).
+  - Wired `GET /api/v1/matches/[matchId]/live` and `GET /api/v1/matches/[matchId]/scorecard` with Better Auth session checks, UUID validation, and `Cache-Control: private, no-store` headers.
+  - Added `fetchLiveScoreboard` / `fetchMatchScorecard` in `src/lib/api-client.ts` and 4-second smart-polling hooks (`useLiveScoreboard`, `useMatchScorecard` with `refetchIntervalInBackground: false`) in `src/hooks/use-scoreboard.ts`.
+  - Built `/teams/[teamId]/matches/[matchId]` (`page.tsx`, `live-scoreboard.tsx`, `match-scorecard.tsx`) with **Live Scoreboard** and **Scorecard** tabs, skeleton loading, `"Match hasn't started yet"` scheduled empty state, and **View match** links in `match-list.tsx`.
+  - Updated `getLiveScoreboard` and `getMatchScorecard` per user review so `player` accounts see the full live scoreboard and full match scorecard (no hidden teammate lines or Privacy Mode banner).
+  - Added 4 Vitest unit tests in `tests/scoreboard-privacy.test.ts` (25/25 total passing across 4 suites) on branch `feat/live-scoreboard-scorecard`.
+
+### Additional Conventions & Gotchas
+- **Scoreboard & Scorecard Visibility:** Both `GET /live` and `GET /scorecard` return full team/player lines for `coach`, `scorer`, and `player` (while still requiring team membership and setting `Cache-Control: private, no-store`).
+- **Next Up:** Slice `005` (`FEAT-05` — Role-Restricted Cricket Analytics Dashboard).
