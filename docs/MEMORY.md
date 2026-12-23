@@ -72,3 +72,20 @@
 ### Additional Conventions & Gotchas
 - **Scoreboard & Scorecard Visibility:** Both `GET /live` and `GET /scorecard` return full team/player lines for `coach`, `scorer`, and `player` (while still requiring team membership and setting `Cache-Control: private, no-store`).
 - **Next Up:** Slice `005` (`FEAT-05` — Role-Restricted Cricket Analytics Dashboard).
+
+---
+
+## 2026-12-23 — Slice `005` (`FEAT-05`)
+
+### Completed
+- **Slice `005` (`FEAT-05` — Role-Restricted Cricket Analytics Dashboard):**
+  - Added Zod query-param and response DTO schemas in `src/lib/validators/analytics.ts` for `/analytics/overview` and `/analytics/trends`.
+  - Implemented `getAnalyticsOverview`, `getAnalyticsTrends`, `computeAnalyticsOverviewFromData`, `computeRunRateWorm`, and `computePlayerForm` in `src/lib/services/analytics.service.ts` with normalized custom-phase aggregation across different overs limits and strict `coach`-only `playerId` filtering.
+  - Wired `GET /api/v1/teams/[teamId]/analytics/overview` and `GET /api/v1/teams/[teamId]/analytics/trends` with Better Auth session checks, Zod query validation, and `Cache-Control: private, no-store` headers.
+  - Added `fetchAnalyticsOverview` / `fetchAnalyticsTrends` in `src/lib/api-client.ts` and React Query hooks (`useAnalyticsOverview`, `useAnalyticsTrends`) in `src/hooks/use-analytics.ts`.
+  - Built `/teams/[teamId]/analytics` (`page.tsx`, `analytics-dashboard.tsx`, `run-rate-worm-chart.tsx`, `player-form-chart.tsx`) with Coach player/match/date/`lastN` filters, Batting/Bowling/Fielding/Phase cards, Recharts Run-Rate Worm & Last-*N* Form charts, and **Analytics** navigation links from `/teams` and `/matches`.
+  - Added 4 Vitest unit tests in `tests/analytics.test.ts` (29/29 total passing across 5 suites) on branch `feat/cricket-analytics-dashboard`.
+
+### Additional Conventions & Gotchas
+- **Role-Restricted Analytics Privacy:** On `/analytics/overview` and `/analytics/trends`, `coach` can query any player or team-wide stats, while `player` and `scorer` have `playerId` overridden server-side with `callerPlayerProfileId` (receiving only their own metrics + team-level `runRateWorm`).
+- **Next Up:** Slice `006` (`FEAT-06` — Post-Match Coaching Notes & Player Feedback).
