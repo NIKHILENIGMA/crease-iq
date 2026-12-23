@@ -1,7 +1,15 @@
 'use client';
 
+import { Check, Copy, Link2, RefreshCw, Search, Shield } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Switch } from '@/components/ui/switch';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   useCreateInviteMutation,
   useTeamRosterQuery,
@@ -10,13 +18,15 @@ import {
 import { ApiClientError } from '@/lib/api-client';
 import type { PlayerProfileDto, TeamMemberDto, TeamRole } from '@/lib/validators/teams';
 
+type SpecialtyFilter = 'all' | 'batsman' | 'bowler' | 'all-rounder' | 'scorer';
+
 function getPlayerSpecialty(player: PlayerProfileDto): string {
   const hasBat = Boolean(player.battingStyle?.trim());
   const hasBowl = Boolean(player.bowlingStyle?.trim());
-  if (hasBat && hasBowl) return 'All-rounder';
+  if (hasBat && hasBowl) return 'All-Rounder';
   if (hasBat) return 'Batsman';
   if (hasBowl) return 'Bowler';
-  return 'Player';
+  return 'Squad Player';
 }
 
 function getInitials(name: string): string {
@@ -27,25 +37,35 @@ function getInitials(name: string): string {
 }
 
 export function RosterManager({ teamId }: { teamId: string }) {
-  const { data, isLoading, isError, error } = useTeamRosterQuery(teamId);
+  const { data, isLoading, isError, error, refetch } = useTeamRosterQuery(teamId);
   const createInvite = useCreateInviteMutation(teamId);
   const updateRole = useUpdateMemberRoleMutation(teamId);
 
   const [actionError, setActionError] = useState<string | null>(null);
-  const [copiedLink, setCopiedLink] = useState<string | null>(null);
+  const [inviteUrl, setInviteUrl] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState<SpecialtyFilter>('all');
 
   async function handleGenerateInvite() {
     setActionError(null);
-    setCopiedLink(null);
+    setCopied(false);
     try {
       const invite = await createInvite.mutateAsync({ type: 'team_join' });
-      setCopiedLink(invite.inviteUrl);
+      setInviteUrl(invite.inviteUrl);
       if (typeof navigator !== 'undefined' && navigator.clipboard) {
         await navigator.clipboard.writeText(invite.inviteUrl).catch(() => undefined);
+        setCopied(true);
       }
     } catch (err) {
       setActionError(err instanceof ApiClientError ? err.message : 'Unable to create invite link');
     }
+  }
+
+  async function handleCopyExisting() {
+    if (!inviteUrl || typeof navigator === 'undefined' || !navigator.clipboard) return;
+    await navigator.clipboard.writeText(inviteUrl).catch(() => undefined);
+    setCopied(true);
   }
 
   async function handleRoleChange(memberId: string, role: TeamRole) {
@@ -65,23 +85,46 @@ export function RosterManager({ teamId }: { teamId: string }) {
     return map;
   }, [data?.members]);
 
+  const filteredPlayers = useMemo(() => {
+    const list = data?.players ?? [];
+    return list.filter((player) => {
+      const member = player.userId ? membersByUserId.get(player.userId) : undefined;
+      const specialty = getPlayerSpecialty(player).toLowerCase();
+      const matchesSearch =
+        !search.trim() ||
+        player.displayName.toLowerCase().includes(search.trim().toLowerCase()) ||
+        (member?.email?.toLowerCase().includes(search.trim().toLowerCase()) ?? false) ||
+        specialty.includes(search.trim().toLowerCase());
+
+      if (!matchesSearch) return false;
+      if (filter === 'all') return true;
+      if (filter === 'scorer') return member?.role === 'scorer';
+      return specialty === filter;
+    });
+  }, [data?.players, membersByUserId, search, filter]);
+
   if (isLoading) {
     return (
       <div className="space-y-4">
-        <div className="h-28 animate-pulse rounded-xl bg-muted" />
-        <div className="h-44 animate-pulse rounded-xl bg-muted" />
+        <Skeleton className="h-24 rounded-xl" />
+        <Skeleton className="h-10 rounded-lg" />
+        <Skeleton className="h-64 rounded-xl" />
       </div>
     );
   }
 
   if (isError || !data) {
     return (
-      <div
-        role="alert"
-        className="rounded-md border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
-      >
-        {error instanceof Error ? error.message : 'Unable to load team roster.'}
-      </div>
+      <Card className="border-destructive/40 bg-destructive/5 p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-destructive">
+            {error instanceof Error ? error.message : 'Unable to load team roster.'}
+          </p>
+          <Button variant="outline" size="sm" onClick={() => void refetch()}>
+            Retry
+          </Button>
+        </div>
+      </Card>
     );
   }
 
@@ -92,113 +135,176 @@ export function RosterManager({ teamId }: { teamId: string }) {
       {actionError ? (
         <div
           role="alert"
-          className="rounded-md border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+          className="rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
         >
           {actionError}
         </div>
       ) : null}
 
-      {copiedLink ? (
-        <div className="rounded-md border border-emerald-500/40 bg-emerald-500/10 p-3 text-sm">
-          <p className="font-medium text-emerald-700 dark:text-emerald-300">
-            Invite link ready (valid for 7 days):
-          </p>
-          <p className="mt-1 break-all font-mono text-xs">{copiedLink}</p>
-        </div>
-      ) : null}
-
       {isCoach ? (
-        <section className="flex flex-col justify-between gap-4 rounded-xl border bg-card p-5 shadow-sm sm:flex-row sm:items-center">
-          <div>
-            <h2 className="text-base font-semibold">Invite players to this team</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Share a 7-day join link so players can sign up and join your squad automatically.
-            </p>
-          </div>
-          <Button
-            variant="outline"
-            className="w-full shrink-0 sm:w-auto"
-            onClick={handleGenerateInvite}
-            disabled={createInvite.isPending}
-          >
-            {createInvite.isPending ? 'Generating...' : 'Generate 7-day join link'}
-          </Button>
-        </section>
+        <Card>
+          <CardContent className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <Link2 className="h-4 w-4 text-primary" />
+                <h2 className="font-heading text-base font-semibold">Team Join Link</h2>
+                <Badge variant="secondary" className="font-mono text-[10px]">
+                  7-Day Expiry
+                </Badge>
+              </div>
+              {inviteUrl ? (
+                <p className="break-all font-mono text-xs text-muted-foreground">{inviteUrl}</p>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  Generate a shareable link so players can join this squad automatically.
+                </p>
+              )}
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2">
+              {inviteUrl ? (
+                <Button variant="outline" size="sm" onClick={handleCopyExisting}>
+                  {copied ? (
+                    <>
+                      <Check className="mr-1.5 h-3.5 w-3.5 text-emerald-600" />
+                      Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="mr-1.5 h-3.5 w-3.5" />
+                      Copy Link
+                    </>
+                  )}
+                </Button>
+              ) : null}
+              <Button
+                size="sm"
+                variant={inviteUrl ? 'outline' : 'default'}
+                onClick={handleGenerateInvite}
+                disabled={createInvite.isPending}
+              >
+                <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
+                {createInvite.isPending
+                  ? 'Generating...'
+                  : inviteUrl
+                    ? 'Regenerate'
+                    : 'Generate Link'}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       ) : null}
 
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Squad Roster ({data.players.length})</h2>
-        {data.players.length === 0 ? (
-          <div className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-            No squad members yet. Share a team join link above to invite players.
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative w-full sm:max-w-xs">
+          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search players by name or specialty..."
+            className="bg-card pl-9"
+          />
+        </div>
+
+        <Tabs value={filter} onValueChange={(v) => setFilter(v as SpecialtyFilter)}>
+          <TabsList className="flex-wrap">
+            <TabsTrigger value="all">All ({data.players.length})</TabsTrigger>
+            <TabsTrigger value="batsman">Batters</TabsTrigger>
+            <TabsTrigger value="bowler">Bowlers</TabsTrigger>
+            <TabsTrigger value="all-rounder">All-Rounders</TabsTrigger>
+            <TabsTrigger value="scorer">Scorers</TabsTrigger>
+          </TabsList>
+        </Tabs>
+      </div>
+
+      <Card>
+        <CardHeader className="border-b border-border py-4">
+          <div className="flex items-center justify-between">
+            <CardTitle className="font-heading text-base font-semibold">Squad Members</CardTitle>
+            <span className="font-mono text-xs text-muted-foreground">
+              {filteredPlayers.length} shown
+            </span>
           </div>
+        </CardHeader>
+
+        {filteredPlayers.length === 0 ? (
+          <CardContent className="p-10 text-center">
+            <p className="font-medium text-foreground">No squad members match this filter</p>
+            <Button
+              variant="outline"
+              size="sm"
+              className="mt-3"
+              onClick={() => {
+                setSearch('');
+                setFilter('all');
+              }}
+            >
+              Clear Filters
+            </Button>
+          </CardContent>
         ) : (
-          <div className="divide-y rounded-xl border bg-card">
-            {data.players.map((player) => {
+          <div className="divide-y divide-border">
+            {filteredPlayers.map((player) => {
               const member = player.userId ? membersByUserId.get(player.userId) : undefined;
-              const email = member?.email ?? player.email;
               const specialty = getPlayerSpecialty(player);
+              const isScorer = member?.role === 'scorer';
 
               return (
                 <div
                   key={player.id}
-                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+                  className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5"
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    {player.imageUrl ? (
-                      <img
-                        src={player.imageUrl}
-                        alt={player.displayName}
-                        className="h-10 w-10 shrink-0 rounded-full object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground">
+                    <Avatar className="h-9 w-9 border border-border">
+                      <AvatarFallback className="bg-accent font-heading text-xs font-bold text-accent-foreground">
                         {getInitials(player.displayName)}
-                      </div>
-                    )}
+                      </AvatarFallback>
+                    </Avatar>
                     <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="truncate font-medium">
-                          {player.displayName}
-                          {player.jerseyNumber !== null ? ` #${player.jerseyNumber}` : ''}
-                        </p>
-                        <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-                          {specialty}
-                        </span>
-                      </div>
+                      <p className="truncate text-sm font-semibold text-foreground">
+                        {player.displayName}
+                      </p>
                       <p className="truncate text-xs text-muted-foreground">
-                        {email ?? 'No email linked'}
+                        {member?.email ?? 'Squad profile'}
                       </p>
                     </div>
                   </div>
 
-                  {isCoach && member ? (
-                    member.role === 'coach' ? (
-                      <span className="rounded-full bg-primary/15 px-2.5 py-1 text-xs font-medium text-primary">
+                  <div className="flex items-center gap-3">
+                    <Badge variant="secondary" className="text-xs font-medium">
+                      {specialty}
+                    </Badge>
+
+                    {member?.role === 'coach' ? (
+                      <Badge className="gap-1 bg-accent text-accent-foreground">
+                        <Shield className="h-3 w-3" />
                         Coach
-                      </span>
-                    ) : (
-                      <select
-                        aria-label={`Role for ${player.displayName}`}
-                        value={member.role}
-                        disabled={updateRole.isPending}
-                        onChange={(e) =>
-                          handleRoleChange(member.memberId, e.target.value as TeamRole)
-                        }
-                        className="rounded-md border bg-background px-3 py-1.5 text-sm capitalize"
-                      >
-                        <option value="coach">Coach</option>
-                        <option value="scorer">Scorer</option>
-                        <option value="player">Player</option>
-                      </select>
-                    )
-                  ) : null}
+                      </Badge>
+                    ) : member && isCoach ? (
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-xs text-muted-foreground">Scorer</span>
+                        <Switch
+                          checked={isScorer}
+                          disabled={updateRole.isPending}
+                          aria-label={`Scorer permission for ${player.displayName}`}
+                          className="data-checked:bg-primary"
+                          onCheckedChange={(checked) => {
+                            void handleRoleChange(member.memberId, checked ? 'scorer' : 'player');
+                          }}
+                        />
+                      </div>
+                    ) : member ? (
+                      <Badge variant="outline" className="font-mono text-xs capitalize">
+                        {member.role}
+                      </Badge>
+                    ) : null}
+                  </div>
                 </div>
               );
             })}
           </div>
         )}
-      </section>
+      </Card>
     </div>
   );
 }

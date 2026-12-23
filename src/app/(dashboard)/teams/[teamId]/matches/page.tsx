@@ -3,9 +3,11 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Suspense } from 'react';
+import { CreateMatchWizardDialog } from '@/components/matches/create-match-wizard-dialog';
 import { MatchList } from '@/components/matches/match-list';
 import { buttonVariants } from '@/components/ui/button';
-import { TeamsQueryProvider, useTeamRosterQuery } from '@/hooks/use-teams';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useTeamRosterQuery } from '@/hooks/use-teams';
 
 function TeamMatchesInner() {
   const params = useParams<{ teamId: string }>();
@@ -14,24 +16,34 @@ function TeamMatchesInner() {
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-3 text-xs font-medium text-primary">
-            <Link href="/teams" className="hover:underline">
-              ← Back to teams
+          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+            <Link href="/teams" className="hover:text-primary hover:underline">
+              Teams
             </Link>
-            <Link href={`/teams/${teamId}/roster`} className="hover:underline">
-              Roster
-            </Link>
+            <span>/</span>
+            <span className="text-foreground">Matches</span>
           </div>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight">Matches</h1>
+          <h1 className="mt-1 font-heading text-2xl font-bold tracking-tight md:text-3xl">
+            Matches
+          </h1>
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            Schedule fixtures, launch live ball-by-ball scoring, and review scorecards.
+          </p>
         </div>
-        {roster?.role === 'coach' ? (
-          <Link href={`/teams/${teamId}/matches/new`} className={buttonVariants()}>
-            New match
+
+        <div className="flex items-center gap-2">
+          <Link
+            href={`/teams/${teamId}/roster`}
+            className={buttonVariants({ variant: 'outline', size: 'sm' })}
+          >
+            Roster
           </Link>
-        ) : null}
+          {roster?.role === 'coach' ? <CreateMatchWizardDialog teamId={teamId} /> : null}
+        </div>
       </div>
+
       <MatchList teamId={teamId} />
     </>
   );
@@ -39,12 +51,10 @@ function TeamMatchesInner() {
 
 export default function TeamMatchesPage() {
   return (
-    <TeamsQueryProvider>
-      <main className="mx-auto w-full max-w-4xl space-y-6 px-4 py-6">
-        <Suspense fallback={<div className="h-32 animate-pulse rounded-xl bg-muted" />}>
-          <TeamMatchesInner />
-        </Suspense>
-      </main>
-    </TeamsQueryProvider>
+    <main className="mx-auto w-full max-w-7xl space-y-6 p-6 md:p-7">
+      <Suspense fallback={<Skeleton className="h-64 rounded-xl" />}>
+        <TeamMatchesInner />
+      </Suspense>
+    </main>
   );
 }

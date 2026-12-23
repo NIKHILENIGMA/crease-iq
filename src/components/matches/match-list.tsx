@@ -1,18 +1,28 @@
 'use client';
 
+import { Activity, Calendar, Play, Search } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { CreateMatchWizardDialog } from '@/components/matches/create-match-wizard-dialog';
+import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useTeamMatches, useUpdateMatchStatus } from '@/hooks/use-matches';
 import { useTeamRosterQuery } from '@/hooks/use-teams';
 import { ApiClientError } from '@/lib/api-client';
+import { cn } from '@/lib/utils';
 import type { MatchStatus } from '@/lib/validators/matches';
 
-const STATUS_STYLES: Record<MatchStatus, string> = {
-  scheduled: 'bg-muted text-muted-foreground',
-  live: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
-  completed: 'bg-primary/15 text-primary',
-  abandoned: 'bg-destructive/15 text-destructive',
+type StatusFilter = 'all' | 'live' | 'scheduled' | 'completed';
+
+const STATUS_BADGE_CLASSES: Record<MatchStatus, string> = {
+  scheduled: 'bg-amber-500/10 text-amber-700 border-amber-500/20',
+  live: 'bg-primary/10 text-primary border-primary/20',
+  completed: 'bg-emerald-600/10 text-emerald-700 border-emerald-600/20',
+  abandoned: 'bg-destructive/10 text-destructive border-destructive/20',
 };
 
 function formatOvers(legalBalls: number): string {
@@ -22,10 +32,12 @@ function formatOvers(legalBalls: number): string {
 }
 
 export function MatchList({ teamId }: { teamId: string }) {
-  const { data: matches, isLoading, isError, error } = useTeamMatches(teamId);
+  const { data: matches, isLoading, isError, error, refetch } = useTeamMatches(teamId);
   const { data: roster } = useTeamRosterQuery(teamId);
   const updateStatus = useUpdateMatchStatus(teamId);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
 
   const isCoach = roster?.role === 'coach';
   const canScore = roster?.role === 'coach' || roster?.role === 'scorer';
@@ -39,158 +51,208 @@ export function MatchList({ teamId }: { teamId: string }) {
     }
   }
 
+  const filteredMatches = useMemo(() => {
+    const list = matches ?? [];
+    return list.filter((match) => {
+      const matchesStatus =
+        statusFilter === 'all' ||
+        (statusFilter === 'completed'
+          ? match.status === 'completed' || match.status === 'abandoned'
+          : match.status === statusFilter);
+      const q = search.trim().toLowerCase();
+      const matchesSearch =
+        !q ||
+        match.title.toLowerCase().includes(q) ||
+        (match.opponentName?.toLowerCase().includes(q) ?? false);
+      return matchesStatus && matchesSearch;
+    });
+  }, [matches, statusFilter, search]);
+
+  const counts = useMemo(() => {
+    const list = matches ?? [];
+    return {
+      all: list.length,
+      live: list.filter((m) => m.status === 'live').length,
+      scheduled: list.filter((m) => m.status === 'scheduled').length,
+      completed: list.filter((m) => m.status === 'completed' || m.status === 'abandoned').length,
+    };
+  }, [matches]);
+
   if (isLoading) {
     return (
-      <div className="space-y-3">
-        <div className="h-28 animate-pulse rounded-xl bg-muted" />
-        <div className="h-28 animate-pulse rounded-xl bg-muted" />
+      <div className="space-y-4">
+        <Skeleton className="h-10 rounded-lg" />
+        <Skeleton className="h-32 rounded-xl" />
+        <Skeleton className="h-32 rounded-xl" />
+        <Skeleton className="h-32 rounded-xl" />
       </div>
     );
   }
 
   if (isError) {
     return (
-      <div
-        role="alert"
-        className="rounded-md border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
-      >
-        {error instanceof Error ? error.message : 'Unable to load matches.'}
-      </div>
+      <Card className="border-destructive/40 bg-destructive/5 p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-destructive">
+            {error instanceof Error ? error.message : 'Unable to load matches.'}
+          </p>
+          <Button variant="outline" size="sm" onClick={() => void refetch()}>
+            Retry
+          </Button>
+        </div>
+      </Card>
     );
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex justify-end">
-        <Link
-          href={`/teams/${teamId}/analytics`}
-          className={buttonVariants({ size: 'sm', variant: 'outline' })}
-        >
-          Team Analytics
-        </Link>
-      </div>
+    <div className="space-y-5">
       {actionError ? (
         <div
           role="alert"
-          className="rounded-md border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+          className="rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
         >
           {actionError}
         </div>
       ) : null}
 
-      {!matches || matches.length === 0 ? (
-        <div className="rounded-xl border border-dashed p-8 text-center">
-          <p className="font-medium">No matches scheduled yet</p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative w-full sm:max-w-xs">
+          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search opponent or title..."
+            className="bg-card pl-9"
+          />
+        </div>
+
+        <Tabs value={statusFilter} onValueChange={(v) => setStatusFilter(v as StatusFilter)}>
+          <TabsList className="flex-wrap">
+            <TabsTrigger value="all">All ({counts.all})</TabsTrigger>
+            <TabsTrigger value="live">Live ({counts.live})</TabsTrigger>
+            <TabsTrigger value="scheduled">Scheduled ({counts.scheduled})</TabsTrigger>
+            <TabsTrigger value="completed">Completed ({counts.completed})</TabsTrigger>
+          </TabsList>
+        </Tabs>
+      </div>
+
+      {filteredMatches.length === 0 ? (
+        <Card className="border-dashed p-10 text-center">
+          <p className="font-heading text-base font-semibold">
+            {matches && matches.length > 0
+              ? 'No matches match this filter'
+              : 'No matches scheduled yet'}
+          </p>
           <p className="mt-1 text-sm text-muted-foreground">
             {isCoach
-              ? 'Create your first match to configure overs, custom phases, and playing squads.'
+              ? 'Create your first match to configure overs and playing squads.'
               : 'Matches created by your coach will appear here.'}
           </p>
-          {isCoach ? (
-            <Link
-              href={`/teams/${teamId}/matches/new`}
-              className={buttonVariants({ className: 'mt-4' })}
-            >
-              Create match
-            </Link>
+          {isCoach && (!matches || matches.length === 0) ? (
+            <div className="mt-4 flex justify-center">
+              <CreateMatchWizardDialog teamId={teamId} />
+            </div>
           ) : null}
-        </div>
+        </Card>
       ) : (
         <div className="space-y-3">
-          {matches.map((match) => (
-            <article key={match.id} className="rounded-xl border bg-card p-4 shadow-sm sm:p-5">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-base font-semibold">{match.title}</h2>
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${STATUS_STYLES[match.status]}`}
-                    >
-                      {match.status}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {match.matchDate} · {match.oversLimit} overs ·{' '}
-                    {match.matchType === 'external'
-                      ? `vs ${match.opponentName ?? 'Opponent'}`
-                      : 'Intra-Squad Practice'}{' '}
-                    · {match.squadCount} players
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Phases:{' '}
-                    {match.phases.map((p) => `${p.name} (${p.startOver}–${p.endOver})`).join(', ')}
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  <Link
-                    href={`/teams/${teamId}/matches/${match.id}`}
-                    className={buttonVariants({ size: 'sm', variant: 'outline' })}
-                  >
-                    View match
-                  </Link>
-                  {canScore && match.status === 'live' ? (
-                    <Link
-                      href={`/teams/${teamId}/matches/${match.id}/score`}
-                      className={buttonVariants({ size: 'sm' })}
-                    >
-                      Score match
-                    </Link>
-                  ) : null}
-                  {isCoach ? (
-                    <>
-                      {match.status === 'scheduled' ? (
-                        <Button
-                          size="sm"
-                          disabled={updateStatus.isPending}
-                          onClick={() => handleStatusChange(match.id, 'live')}
-                        >
-                          Start match
-                        </Button>
-                      ) : null}
-                      {match.status === 'live' ? (
-                        <>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            disabled={updateStatus.isPending}
-                            onClick={() => handleStatusChange(match.id, 'completed')}
-                          >
-                            Complete
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="destructive"
-                            disabled={updateStatus.isPending}
-                            onClick={() => handleStatusChange(match.id, 'abandoned')}
-                          >
-                            Abandon
-                          </Button>
-                        </>
-                      ) : null}
-                    </>
-                  ) : null}
-                </div>
-              </div>
-
-              {match.innings.length > 0 ? (
-                <div className="mt-3 grid gap-2 border-t pt-3 sm:grid-cols-2">
-                  {match.innings.map((inn) => (
-                    <div
-                      key={inn.id}
-                      className="flex items-center justify-between rounded-md bg-muted/50 px-3 py-1.5 text-xs"
-                    >
-                      <span className="font-medium capitalize">
-                        Innings {inn.inningsNumber} ({inn.battingSide.replace('_', ' ')})
-                      </span>
-                      <span className="font-mono font-semibold">
-                        {inn.totalRuns}/{inn.totalWickets} ({formatOvers(inn.legalBalls)} ov)
-                      </span>
+          {filteredMatches.map((match) => (
+            <Card
+              key={match.id}
+              className={cn(
+                'transition-shadow hover:shadow-sm',
+                match.status === 'live' && 'border-l-4 border-l-primary',
+              )}
+            >
+              <CardContent className="p-5">
+                <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+                  <div className="min-w-0 space-y-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge
+                        variant="outline"
+                        className={cn(
+                          'font-mono text-[10px] font-semibold uppercase',
+                          STATUS_BADGE_CLASSES[match.status],
+                        )}
+                      >
+                        {match.status === 'live' ? '● LIVE' : match.status}
+                      </Badge>
+                      <Badge variant="secondary" className="font-mono text-[10px]">
+                        {match.oversLimit} Overs ·{' '}
+                        {match.matchType === 'external' ? 'External' : 'Intra-Squad'}
+                      </Badge>
                     </div>
-                  ))}
+
+                    <h2 className="font-heading text-lg font-bold tracking-tight text-foreground">
+                      {match.title}
+                    </h2>
+
+                    <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                      <span className="inline-flex items-center gap-1">
+                        <Calendar className="h-3.5 w-3.5" />
+                        {match.matchDate}
+                      </span>
+                      <span>·</span>
+                      <span className="font-mono">{match.squadCount} players</span>
+                    </div>
+
+                    {match.innings.length > 0 ? (
+                      <div className="flex flex-wrap gap-2 rounded-lg border border-border/70 bg-background px-3 py-2 font-mono text-xs tabular-nums">
+                        {match.innings.map((inn) => (
+                          <span key={inn.id} className="font-semibold text-foreground">
+                            Inn {inn.inningsNumber}: {inn.totalRuns}/{inn.totalWickets} (
+                            {formatOvers(inn.legalBalls)} ov)
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    {canScore && match.status === 'live' ? (
+                      <Link
+                        href={`/teams/${teamId}/matches/${match.id}/score`}
+                        className={buttonVariants({ size: 'sm', className: 'gap-1.5' })}
+                      >
+                        <Activity className="h-3.5 w-3.5" />
+                        <span>Score Live</span>
+                      </Link>
+                    ) : null}
+
+                    {isCoach && match.status === 'scheduled' ? (
+                      <Button
+                        size="sm"
+                        disabled={updateStatus.isPending}
+                        onClick={() => void handleStatusChange(match.id, 'live')}
+                        className="gap-1.5"
+                      >
+                        <Play className="h-3.5 w-3.5" />
+                        <span>Start Match</span>
+                      </Button>
+                    ) : null}
+
+                    <Link
+                      href={`/teams/${teamId}/matches/${match.id}`}
+                      className={buttonVariants({ size: 'sm', variant: 'outline' })}
+                    >
+                      {match.status === 'completed' ? 'View Scorecard' : 'View Scoreboard'}
+                    </Link>
+
+                    {isCoach && match.status === 'live' ? (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="text-muted-foreground hover:text-destructive"
+                        disabled={updateStatus.isPending}
+                        onClick={() => void handleStatusChange(match.id, 'completed')}
+                      >
+                        End Match
+                      </Button>
+                    ) : null}
+                  </div>
                 </div>
-              ) : null}
-            </article>
+              </CardContent>
+            </Card>
           ))}
         </div>
       )}

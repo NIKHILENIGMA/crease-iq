@@ -2,6 +2,8 @@
 
 import { type ChangeEvent, type FormEvent, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { useCreateTeamMutation, useLogoSignatureMutation } from '@/hooks/use-teams';
 import { ApiClientError } from '@/lib/api-client';
 
@@ -16,9 +18,7 @@ export function TeamForm({ onCreated }: { onCreated?: () => void }) {
 
   async function handleLogoChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
-    if (!file) {
-      return;
-    }
+    if (!file) return;
 
     setError(null);
     setUploading(true);
@@ -72,23 +72,19 @@ export function TeamForm({ onCreated }: { onCreated?: () => void }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border bg-card p-5 shadow-sm">
-      <h2 className="text-lg font-semibold">Create a new team</h2>
-
+    <form onSubmit={handleSubmit} className="space-y-4">
       {error ? (
         <div
           role="alert"
-          className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+          className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
         >
           {error}
         </div>
       ) : null}
 
       <div className="space-y-1.5">
-        <label htmlFor="team-name" className="text-sm font-medium">
-          Team name
-        </label>
-        <input
+        <Label htmlFor="team-name">Team name</Label>
+        <Input
           id="team-name"
           type="text"
           required
@@ -96,34 +92,29 @@ export function TeamForm({ onCreated }: { onCreated?: () => void }) {
           maxLength={80}
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring"
           placeholder="Mumbai Strikers"
         />
       </div>
 
       <div className="space-y-1.5">
-        <label htmlFor="team-logo" className="text-sm font-medium">
-          Team logo (optional)
-        </label>
-        <input
+        <Label htmlFor="team-logo">Team logo (optional)</Label>
+        <Input
           id="team-logo"
           type="file"
           accept="image/*"
           onChange={handleLogoChange}
           disabled={uploading}
-          className="block w-full text-sm text-muted-foreground file:mr-3 file:rounded-md file:border file:bg-muted file:px-3 file:py-1.5 file:text-xs file:font-medium"
+          className="cursor-pointer file:mr-3 file:rounded-md file:border file:border-border file:bg-secondary file:px-3 file:py-1 file:text-xs file:font-medium"
         />
         {uploading ? <p className="text-xs text-muted-foreground">Uploading logo...</p> : null}
         {logoUrl ? <p className="text-xs text-emerald-600">Logo uploaded and attached.</p> : null}
       </div>
 
-      <Button
-        type="submit"
-        className="w-full sm:w-auto"
-        disabled={createTeam.isPending || uploading}
-      >
-        {createTeam.isPending ? 'Creating team...' : 'Create team'}
-      </Button>
+      <div className="flex justify-end pt-2">
+        <Button type="submit" disabled={createTeam.isPending || uploading}>
+          {createTeam.isPending ? 'Creating...' : 'Create team'}
+        </Button>
+      </div>
     </form>
   );
 }

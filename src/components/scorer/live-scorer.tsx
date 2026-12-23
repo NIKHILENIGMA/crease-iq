@@ -23,11 +23,24 @@ function formatSideName(side: InningsSide, match: ScorerStateDto['match']): stri
 }
 
 const SYNC_BADGE_STYLES: Record<SyncStatus, string> = {
-  synced: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
-  syncing: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
-  offline: 'bg-slate-500/20 text-slate-700 dark:text-slate-300',
-  error: 'bg-destructive/15 text-destructive',
+  synced: 'bg-emerald-600/10 text-emerald-700 border border-emerald-600/20',
+  syncing: 'bg-amber-500/10 text-amber-700 border border-amber-500/20',
+  offline: 'bg-amber-500/15 text-amber-800 border border-amber-500/30',
+  error: 'bg-destructive/10 text-destructive border border-destructive/20',
 };
+
+function getBallChipClasses(d: ScorerDeliveryDto): string {
+  if (d.wicketType !== 'none' && d.wicketType !== 'retired_hurt') {
+    return 'bg-primary text-primary-foreground';
+  }
+  if (d.extraType === 'wide' || d.extraType === 'no_ball') {
+    return 'bg-amber-500/15 text-amber-800 border border-amber-500/30';
+  }
+  if (d.runsBatter === 4 || d.runsBatter === 6) {
+    return 'bg-emerald-600/15 text-emerald-700 border border-emerald-600/30';
+  }
+  return 'bg-secondary text-foreground border border-border';
+}
 
 function formatBallChip(d: ScorerDeliveryDto): string {
   const total = d.runsBatter + d.runsExtras;
@@ -288,24 +301,29 @@ export function LiveScorer({ teamId, matchId }: { teamId: string; matchId: strin
   const isMatchLive = data.match.status === 'live';
 
   return (
-    <div className="space-y-4 pb-8">
-      <div className="sticky top-0 z-20 rounded-xl border bg-background/95 p-4 shadow-sm backdrop-blur">
+    <div className="mx-auto max-w-md space-y-4 pb-8">
+      <div className="sticky top-0 z-20 rounded-xl border border-border bg-card/95 p-4 shadow-xs backdrop-blur">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p className="text-xs font-medium text-muted-foreground">
-              {data.match.title} · Innings {activeInnings?.inningsNumber ?? '—'}
-            </p>
-            <p className="font-mono text-2xl font-bold tracking-tight">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase text-primary">
+                ● LIVE · INN {activeInnings?.inningsNumber ?? '—'}
+              </span>
+              <span className="truncate text-xs font-medium text-muted-foreground">
+                {data.match.title}
+              </span>
+            </div>
+            <p className="mt-1 font-mono text-3xl font-bold tracking-tight tabular-nums">
               {liveTotals.totalRuns}/{liveTotals.totalWickets}{' '}
               <span className="text-sm font-normal text-muted-foreground">
                 ({liveTotals.oversDisplay} / {data.match.oversLimit} ov)
               </span>
             </p>
             {targetRuns !== null && activeInnings ? (
-              <p className="text-xs font-medium text-emerald-700 dark:text-emerald-300">
+              <p className="mt-0.5 font-mono text-xs font-medium text-emerald-700">
                 {matchResultMessage
                   ? matchResultMessage
-                  : `${formatSideName(activeInnings.battingSide, data.match)} needs ${Math.max(0, targetRuns - liveTotals.totalRuns)} runs in ${ballsRemaining} ${ballsRemaining === 1 ? 'ball' : 'balls'}`}
+                  : `${formatSideName(activeInnings.battingSide, data.match)} needs ${Math.max(0, targetRuns - liveTotals.totalRuns)} in ${ballsRemaining} ${ballsRemaining === 1 ? 'ball' : 'balls'}`}
               </p>
             ) : null}
           </div>
@@ -313,7 +331,7 @@ export function LiveScorer({ teamId, matchId }: { teamId: string; matchId: strin
           <button
             type="button"
             onClick={() => void flushQueue()}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${SYNC_BADGE_STYLES[syncStatus]}`}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[11px] font-medium ${SYNC_BADGE_STYLES[syncStatus]}`}
           >
             {syncStatus === 'offline' ? (
               <CloudOff className="h-3.5 w-3.5" />
@@ -323,11 +341,11 @@ export function LiveScorer({ teamId, matchId }: { teamId: string; matchId: strin
               <CheckCircle2 className="h-3.5 w-3.5" />
             )}
             {syncStatus === 'offline'
-              ? `Offline (${queuedCount} queued)`
+              ? `Offline (${queuedCount})`
               : syncStatus === 'syncing'
                 ? 'Syncing...'
                 : syncStatus === 'error'
-                  ? 'Sync error · Retry'
+                  ? 'Retry Sync'
                   : queuedCount > 0
                     ? `Pending (${queuedCount})`
                     : 'Synced'}
@@ -428,12 +446,14 @@ export function LiveScorer({ teamId, matchId }: { teamId: string; matchId: strin
             </div>
           </div>
 
-          <div className="flex items-center gap-2 overflow-x-auto rounded-xl border bg-card px-3 py-2.5">
-            <span className="shrink-0 text-xs font-medium text-muted-foreground">Recent:</span>
+          <div className="flex items-center gap-2 overflow-x-auto rounded-xl border border-border bg-card px-3.5 py-2.5">
+            <span className="shrink-0 font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Recent:
+            </span>
             {mergedDeliveries.slice(-8).map((ball) => (
               <span
                 key={ball.clientEventId}
-                className="shrink-0 rounded-md bg-muted px-2 py-1 font-mono text-xs font-semibold"
+                className={`inline-flex h-7 min-w-7 shrink-0 items-center justify-center rounded-full px-2 font-mono text-xs font-semibold ${getBallChipClasses(ball)}`}
               >
                 {formatBallChip(ball)}
               </span>
@@ -443,16 +463,16 @@ export function LiveScorer({ teamId, matchId }: { teamId: string; matchId: strin
             ) : null}
           </div>
 
-          <div className="space-y-3 rounded-xl border bg-card p-4">
+          <div className="space-y-3 rounded-xl border border-border bg-card p-4">
             <div className="grid grid-cols-4 gap-2">
               {(['wide', 'no_ball', 'bye', 'leg_bye'] as const).map((extra) => (
                 <Button
                   key={extra}
                   type="button"
                   size="sm"
-                  variant={selectedExtra === extra ? 'default' : 'outline'}
+                  variant={selectedExtra === extra ? 'default' : 'secondary'}
                   onClick={() => setSelectedExtra((prev) => (prev === extra ? 'none' : extra))}
-                  className="h-10 capitalize"
+                  className="h-10 font-mono text-xs capitalize"
                 >
                   {extra.replace('_', ' ')}
                 </Button>
@@ -464,8 +484,12 @@ export function LiveScorer({ teamId, matchId }: { teamId: string; matchId: strin
                 <Button
                   key={runs}
                   type="button"
-                  variant={runs === 4 || runs === 6 ? 'default' : 'secondary'}
-                  className="h-14 text-lg font-bold"
+                  variant="outline"
+                  className={
+                    runs === 4 || runs === 6
+                      ? 'h-14 border-emerald-600/30 bg-emerald-600/10 font-mono text-lg font-bold text-emerald-700 hover:bg-emerald-600/20'
+                      : 'h-14 bg-background font-mono text-lg font-bold text-foreground hover:bg-secondary'
+                  }
                   onClick={() => void handleRunTap(runs)}
                 >
                   {runs}
@@ -498,8 +522,8 @@ export function LiveScorer({ teamId, matchId }: { teamId: string; matchId: strin
               </Button>
               <Button
                 type="button"
-                variant="destructive"
-                className="h-12"
+                variant="default"
+                className="h-12 font-semibold"
                 disabled={!striker || !nonStriker}
                 onClick={() => setWicketOpen(true)}
               >
