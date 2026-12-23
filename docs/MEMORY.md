@@ -89,3 +89,23 @@
 ### Additional Conventions & Gotchas
 - **Role-Restricted Analytics Privacy:** On `/analytics/overview` and `/analytics/trends`, `coach` can query any player or team-wide stats, while `player` and `scorer` have `playerId` overridden server-side with `callerPlayerProfileId` (receiving only their own metrics + team-level `runRateWorm`).
 - **Next Up:** Slice `006` (`FEAT-06` — Post-Match Coaching Notes & Player Feedback).
+
+---
+
+## 2026-12-24 — Brand Design & UI Polish (`Crimson Seam & Daylight Chalk`)
+
+### Completed
+- **Visual Design System & Stitch Prototyping (`designer` skill + StitchMCP):**
+  - Explored 4 light-mode themes in Stitch (`projects/1317096067039505184`) and locked **Option B — Crimson Seam & Daylight Chalk** (`#FAFAFA` canvas, `#FFFFFF` cards, `#E4E4E7` borders, `#E11D48` primary, `Space Grotesk` / `Inter` / `JetBrains Mono`, `0.5rem` radius) in `docs/BRAND_DESIGN.md` (`🟢 APPROVED`).
+  - Designed, visually approved, and documented all 7 MVP screens in `docs/UI_SPEC/001-team-hub.md` through `007-analytics-dashboard.md` (committed to `main` as `747388a` and `6c08749`).
+- **UI Implementation & `shadcn/ui` Primitives (branch `feat/ui-polish-crimson-seam`):**
+  - Added 15 `shadcn/ui` (`base-nova`) primitives in `src/components/ui/` (`avatar`, `badge`, `card`, `checkbox`, `dialog`, `dropdown-menu`, `input`, `label`, `select`, `separator`, `sheet`, `skeleton`, `switch`, `table`, `tabs`) (`9d0268b`).
+  - Applied **Crimson Seam & Daylight Chalk** CSS tokens in `src/app/globals.css` and Google Fonts (`Space_Grotesk`, `Inter`, `JetBrains_Mono`) in `src/app/layout.tsx`.
+  - Built shared `256px` left sidebar shell (`src/components/layout/app-shell.tsx` + `src/app/(dashboard)/layout.tsx` wrapped in `<Suspense>`) with `Teams`, `Matches`, `Live Scorer`, `Analytics`, invite-code widget, user card, and mobile `< 1024px` `Sheet` drawer.
+  - Polished `/teams` (4-card KPI strip, search + role tabs, single-CTA `Matches →` cards), `/roster` (7-day invite card, specialty tabs, crimson `Switch` for Scorer permission), `/matches` + `CreateMatchWizardDialog` (3-step wizard: Details + Venue dropdown/edit, Overs `5/10/20/Custom` + Player limit with no phases, Playing Squad search/filters/Select All), `/score` (Crimson Seam hero card, color-coded ball chips, `>= 52px` thumb keypad), `/matches/[matchId]`, and `/analytics` (`3a96791`).
+  - Verified `pnpm typecheck`, `pnpm test` (29/29 across 5 suites), and `pnpm build` (19/19 routes).
+
+### Additional Conventions & Gotchas
+- **Next.js 16 Layout `Suspense` for URL Hooks:** Any client shell in `src/app/(dashboard)/layout.tsx` that calls `usePathname()` or `useParams()` must be wrapped in `<Suspense>` for `next build` (Cache Components enabled) to prerender dynamic routes.
+- **`shadcn/ui` `Label` + Biome:** Generated `src/components/ui/label.tsx` triggers Biome `lint/a11y/noLabelWithoutControl` because `htmlFor` is passed via `...props`; keep the `biome-ignore` comment above `<label>`.
+- **Next Up:** Merge `feat/ui-polish-crimson-seam` into `main` when ready, then proceed to Slice `006` (`FEAT-06` — Post-Match Coaching Notes & Player Feedback).
