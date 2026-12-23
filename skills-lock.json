@@ -7,6 +7,13 @@
       "source": "NIKHILENIGMA/skills",
       "sourceType": "github"
     },
+    "designer": {
+      "commit": "9eaf4c3f7304c15cd738cbc786868b0a51f93b78",
+      "computedHash": "3d95dcf539867dfbbf943b3f81c1b552bbc3ed1a40c24e65f7973cc7e0a307e8",
+      "skillPath": "skills/designer/SKILL.md",
+      "source": "NIKHILENIGMA/skills",
+      "sourceType": "github"
+    },
     "implement": {
       "commit": "9eaf4c3f7304c15cd738cbc786868b0a51f93b78",
       "computedHash": "31b3918271a4a7cfb2ceca17c361a5220ef4d220ca7811e9745feba3021d9388",
