@@ -53,7 +53,7 @@ Coaches, Scorers, and Players can open a role-restricted Cricket Analytics Dashb
 |---|---|---|---|
 | `TASK-01` | Contracts | Analytics Overview & Trends Query/Response Zod Schemas | `COMPLETED` |
 | `TASK-02` | Services | Cricket Analytics Aggregator, Phase/Worm/Form Math & Role Privacy | `COMPLETED` |
-| `TASK-03` | API Routes | `GET /analytics/overview` and `GET /analytics/trends` Endpoints | `TO_DO` |
+| `TASK-03` | API Routes | `GET /analytics/overview` and `GET /analytics/trends` Endpoints | `COMPLETED` |
 | `TASK-04` | Client State | Typed Analytics Fetchers & React Query Hooks | `TO_DO` |
 | `TASK-05` | UI Views | Role-Restricted Analytics Dashboard, Filters & Recharts Charts | `TO_DO` |
 | `TASK-06` | Verification | Dedicated Unit Tests (Math, Phases, Worm, Form, Privacy) & Build | `TO_DO` |
@@ -83,7 +83,7 @@ Coaches, Scorers, and Players can open a role-restricted Cricket Analytics Dashb
   - `src/app/api/v1/teams/[teamId]/analytics/trends/route.ts`
 - **Goal:** Wire `GET /api/v1/teams/[teamId]/analytics/overview` and `GET /api/v1/teams/[teamId]/analytics/trends` with Better Auth session checks, Zod query validation, `Cache-Control: private, no-store` headers, and uniform `{ data }` / `{ error }` JSON envelopes.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-04` [Client State]: Typed Analytics Fetchers & React Query Hooks
 - **Spec Ref:** [`docs/api/analytics.md`](../api/analytics.md), [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md)
