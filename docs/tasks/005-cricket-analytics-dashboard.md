@@ -55,7 +55,7 @@ Coaches, Scorers, and Players can open a role-restricted Cricket Analytics Dashb
 | `TASK-02` | Services | Cricket Analytics Aggregator, Phase/Worm/Form Math & Role Privacy | `COMPLETED` |
 | `TASK-03` | API Routes | `GET /analytics/overview` and `GET /analytics/trends` Endpoints | `COMPLETED` |
 | `TASK-04` | Client State | Typed Analytics Fetchers & React Query Hooks | `COMPLETED` |
-| `TASK-05` | UI Views | Role-Restricted Analytics Dashboard, Filters & Recharts Charts | `TO_DO` |
+| `TASK-05` | UI Views | Role-Restricted Analytics Dashboard, Filters & Recharts Charts | `COMPLETED` |
 | `TASK-06` | Verification | Dedicated Unit Tests (Math, Phases, Worm, Form, Privacy) & Build | `TO_DO` |
 
 ---
@@ -105,7 +105,7 @@ Coaches, Scorers, and Players can open a role-restricted Cricket Analytics Dashb
   - `src/components/matches/match-list.tsx`
 - **Goal:** Build `/teams/[teamId]/analytics` with Coach player/match/date/`lastN` filters (hidden player selector for `player`/`scorer`), Batting/Bowling/Fielding/Phase cards, Recharts Run-Rate Worm & Last-*N* Form charts, skeleton loading, `"No match data yet"` empty state, and **Analytics** navigation links from `/teams` and `/matches`.
 - **Verification Command:** `pnpm typecheck && pnpm lint && pnpm build`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-06` [Verification]: Dedicated Unit Tests (Math, Phases, Worm, Form, Privacy) & Build
 - **Spec Ref:** [`docs/PRD.md`](../PRD.md) *(FEAT-05 Acceptance Criteria)*

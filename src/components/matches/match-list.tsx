@@ -61,6 +61,14 @@ export function MatchList({ teamId }: { teamId: string }) {
 
   return (
     <div className="space-y-4">
+      <div className="flex justify-end">
+        <Link
+          href={`/teams/${teamId}/analytics`}
+          className={buttonVariants({ size: 'sm', variant: 'outline' })}
+        >
+          Team Analytics
+        </Link>
+      </div>
       {actionError ? (
         <div
           role="alert"

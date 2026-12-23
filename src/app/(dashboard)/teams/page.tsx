@@ -118,6 +118,12 @@ function TeamsContent() {
                   >
                     Matches
                   </Link>
+                  <Link
+                    href={`/teams/${team.teamId}/analytics`}
+                    className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                  >
+                    Analytics
+                  </Link>
                   {team.role === 'coach' ? (
                     <Link
                       href={`/teams/${team.teamId}/matches/new`}
