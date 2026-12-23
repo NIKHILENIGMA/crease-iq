@@ -54,13 +54,6 @@ export function MatchScorecard({ matchId, enabled }: { matchId: string; enabled:
 
   return (
     <div className="space-y-5">
-      {data.isFilteredForPlayer ? (
-        <div className="rounded-lg border border-primary/30 bg-primary/5 px-3.5 py-2.5 text-xs text-foreground">
-          <span className="font-semibold">Privacy Mode:</span> Showing team totals and your own
-          personal batting, bowling, and fielding lines only.
-        </div>
-      ) : null}
-
       {data.resultSummary ? (
         <div className="rounded-lg bg-primary/10 px-3.5 py-2 text-sm font-semibold text-primary">
           {data.resultSummary}
@@ -96,9 +89,7 @@ export function MatchScorecard({ matchId, enabled }: { matchId: string; enabled:
             </h3>
             {inn.battingLines.length === 0 ? (
               <p className="rounded-md bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-                {data.isFilteredForPlayer
-                  ? 'No batting stats recorded for you in this innings.'
-                  : 'No batting deliveries recorded yet.'}
+                No batting deliveries recorded yet.
               </p>
             ) : (
               <div className="overflow-x-auto">
@@ -140,9 +131,7 @@ export function MatchScorecard({ matchId, enabled }: { matchId: string; enabled:
             </h3>
             {inn.bowlingLines.length === 0 ? (
               <p className="rounded-md bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-                {data.isFilteredForPlayer
-                  ? 'No bowling stats recorded for you in this innings.'
-                  : 'No bowling deliveries recorded yet.'}
+                No bowling deliveries recorded yet.
               </p>
             ) : (
               <div className="overflow-x-auto">

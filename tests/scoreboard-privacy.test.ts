@@ -230,7 +230,7 @@ describe('FEAT-04 Scoreboard Math & Server-Side Privacy', () => {
     });
   });
 
-  it('filters scorecard lines strictly to callerPlayerProfileId for player role (hiding teammates and opponent placeholders)', () => {
+  it('returns full scorecard lines including teammates and opponent placeholders for player role', () => {
     const result = aggregateInningsScorecard({
       inningsRow: {
         id: INNINGS_ID,
@@ -248,16 +248,12 @@ describe('FEAT-04 Scoreboard Math & Server-Side Privacy', () => {
       callerPlayerProfileId: PLAYER_1_PROFILE,
     });
 
-    // Team totals remain visible
     expect(result.totalRuns).toBe(6);
     expect(result.totalWickets).toBe(1);
     expect(result.overs).toBe('0.4');
-
-    // Only Aarav's batting line is returned; Vikram & opponent placeholders are stripped
-    expect(result.battingLines).toHaveLength(1);
-    expect(result.battingLines[0]?.playerProfileId).toBe(PLAYER_1_PROFILE);
-    expect(result.bowlingLines).toHaveLength(0);
-    expect(result.fieldingLines).toHaveLength(0);
+    expect(result.battingLines).toHaveLength(2);
+    expect(result.bowlingLines).toHaveLength(1);
+    expect(result.fieldingLines).toHaveLength(1);
   });
 
   it('computes match result summaries and overs formatting', () => {

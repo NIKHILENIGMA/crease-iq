@@ -190,7 +190,7 @@ export function LiveScoreboard({ teamId, matchId }: { teamId: string; matchId: s
         </section>
       ) : null}
 
-      {role !== 'player' && (striker || nonStriker || bowler) ? (
+      {striker || nonStriker || bowler ? (
         <section className="grid gap-3 sm:grid-cols-2">
           <div className="rounded-xl border bg-card p-4 shadow-sm">
             <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -228,13 +228,6 @@ export function LiveScoreboard({ teamId, matchId }: { teamId: string; matchId: s
             </div>
           ) : null}
         </section>
-      ) : null}
-
-      {role === 'player' ? (
-        <p className="rounded-lg border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-          Live team scoreboard — individual teammate stats are kept private. Open the Scorecard tab
-          to view your personal performance lines.
-        </p>
       ) : null}
     </div>
   );

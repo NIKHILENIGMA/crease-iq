@@ -169,18 +169,6 @@ function formatDismissalText(
   }
 }
 
-function filterLinesForPrivacy<T extends { playerProfileId: string | null }>(
-  lines: T[],
-  role: TeamRole,
-  callerPlayerProfileId: string | null,
-): T[] {
-  if (role !== 'player') return lines;
-  if (!callerPlayerProfileId) return [];
-  return lines.filter(
-    (line) => line.playerProfileId !== null && line.playerProfileId === callerPlayerProfileId,
-  );
-}
-
 export function aggregateInningsScorecard(params: {
   inningsRow: InningsRecord;
   inningsDeliveries: DeliveryRecord[];
@@ -188,7 +176,7 @@ export function aggregateInningsScorecard(params: {
   role: TeamRole;
   callerPlayerProfileId: string | null;
 }): ScorecardInningsDto {
-  const { inningsRow, inningsDeliveries, squadMap, role, callerPlayerProfileId } = params;
+  const { inningsRow, inningsDeliveries, squadMap } = params;
 
   const extras: ScorecardExtrasDto = {
     total: 0,
@@ -403,9 +391,9 @@ export function aggregateInningsScorecard(params: {
     runRate: formatRunRate(inningsRow.totalRuns, inningsRow.legalBalls),
     isCompleted: inningsRow.isCompleted,
     extras,
-    battingLines: filterLinesForPrivacy(allBattingLines, role, callerPlayerProfileId),
-    bowlingLines: filterLinesForPrivacy(allBowlingLines, role, callerPlayerProfileId),
-    fieldingLines: filterLinesForPrivacy(allFieldingLines, role, callerPlayerProfileId),
+    battingLines: allBattingLines,
+    bowlingLines: allBowlingLines,
+    fieldingLines: allFieldingLines,
   };
 }
 
@@ -559,13 +547,12 @@ export async function getLiveScoreboard(
   let nonStriker: LiveBatterLineDto | null = null;
   let bowler: LiveBowlerLineDto | null = null;
 
-  // Privacy rule: individual active batter/bowler lines are hidden for `player` role
-  if (role !== 'player' && activeInnings && activeDeliveries.length > 0) {
+  if (activeInnings && activeDeliveries.length > 0) {
     const scorecard = aggregateInningsScorecard({
       inningsRow: activeInnings,
       inningsDeliveries: activeDeliveries,
       squadMap,
-      role,
+      role: 'coach',
       callerPlayerProfileId: null,
     });
     const lastBall = activeDeliveries[activeDeliveries.length - 1];
@@ -678,7 +665,7 @@ export async function getMatchScorecard(
       matchDate: match.matchDate,
     },
     role,
-    isFilteredForPlayer: role === 'player',
+    isFilteredForPlayer: false,
     callerPlayerProfileId,
     resultSummary: computeMatchResultSummary({
       status: match.status,
