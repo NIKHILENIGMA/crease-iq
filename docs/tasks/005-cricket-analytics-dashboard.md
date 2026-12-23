@@ -1,11 +1,12 @@
+
 # Slice `005`: Role-Restricted Cricket Analytics Dashboard (`FEAT-05`)
 
 - **Feature ID:** `FEAT-05`
 - **Phase / Priority:** `Phase 1: MVP Core / P0`
-- **Status:** `In Progress` *(`implement` sets `In Progress` when TASK-01 starts and `Completed` when all tasks are `COMPLETED`)*
+- **Status:** `Completed` *(`implement` sets `In Progress` when TASK-01 starts and `Completed` when all tasks are `COMPLETED`)*
 - **Derived From:** [`docs/PRD.md`](../PRD.md), [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md)
 - **Started:** `2026-12-23`
-- **Completed:** `—`
+- **Completed:** `2026-12-23`
 
 ---
 
@@ -56,7 +57,7 @@ Coaches, Scorers, and Players can open a role-restricted Cricket Analytics Dashb
 | `TASK-03` | API Routes | `GET /analytics/overview` and `GET /analytics/trends` Endpoints | `COMPLETED` |
 | `TASK-04` | Client State | Typed Analytics Fetchers & React Query Hooks | `COMPLETED` |
 | `TASK-05` | UI Views | Role-Restricted Analytics Dashboard, Filters & Recharts Charts | `COMPLETED` |
-| `TASK-06` | Verification | Dedicated Unit Tests (Math, Phases, Worm, Form, Privacy) & Build | `TO_DO` |
+| `TASK-06` | Verification | Dedicated Unit Tests (Math, Phases, Worm, Form, Privacy) & Build | `COMPLETED` |
 
 ---
 
@@ -113,16 +114,21 @@ Coaches, Scorers, and Players can open a role-restricted Cricket Analytics Dashb
   - `tests/analytics.test.ts`
 - **Goal:** Verify batting/bowling/fielding math, custom-phase normalization across different overs limits, `runRateWorm` & `playerForm` calculations, strict `player`/`scorer` privacy enforcement (`playerId` override), `401`/`403` guards, and full production build health.
 - **Verification Command:** `pnpm test && pnpm build`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ---
 
 ## 5. Where We Ended & Continuity Notes
 *(Filled by `implement` once all tasks are complete)*
 
-- **Final Status:** `—`
+- **Final Status:** `Completed` (`2026-12-23`)
 - **Files Modified / Created:**
-  - `—`
+  - `src/lib/validators/analytics.ts`
+  - `src/lib/services/analytics.service.ts`
+  - `src/app/api/v1/teams/[teamId]/analytics/overview/route.ts`, `src/app/api/v1/teams/[teamId]/analytics/trends/route.ts`
+  - `src/lib/api-client.ts`, `src/hooks/use-analytics.ts`
+  - `src/app/(dashboard)/teams/[teamId]/analytics/page.tsx`, `src/components/analytics/analytics-dashboard.tsx`, `src/components/analytics/run-rate-worm-chart.tsx`, `src/components/analytics/player-form-chart.tsx`, `src/app/(dashboard)/teams/page.tsx`, `src/components/matches/match-list.tsx`
+  - `tests/analytics.test.ts`
 - **Known Limitations / Deferred to Future Slices:**
-  - `—`
+  - Post-match private coaching notes and player feedback (`FEAT-06`); exportable PDF/CSV match reports (`FEAT-07`).
 - **Recommended Next Slice:** `[006-post-match-coaching-notes.md](./006-post-match-coaching-notes.md)` (`FEAT-06`)
