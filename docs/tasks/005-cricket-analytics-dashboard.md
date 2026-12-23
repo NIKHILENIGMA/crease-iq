@@ -52,7 +52,7 @@ Coaches, Scorers, and Players can open a role-restricted Cricket Analytics Dashb
 | Task | Layer | Title | Status |
 |---|---|---|---|
 | `TASK-01` | Contracts | Analytics Overview & Trends Query/Response Zod Schemas | `COMPLETED` |
-| `TASK-02` | Services | Cricket Analytics Aggregator, Phase/Worm/Form Math & Role Privacy | `TO_DO` |
+| `TASK-02` | Services | Cricket Analytics Aggregator, Phase/Worm/Form Math & Role Privacy | `COMPLETED` |
 | `TASK-03` | API Routes | `GET /analytics/overview` and `GET /analytics/trends` Endpoints | `TO_DO` |
 | `TASK-04` | Client State | Typed Analytics Fetchers & React Query Hooks | `TO_DO` |
 | `TASK-05` | UI Views | Role-Restricted Analytics Dashboard, Filters & Recharts Charts | `TO_DO` |
@@ -74,7 +74,7 @@ Coaches, Scorers, and Players can open a role-restricted Cricket Analytics Dashb
   - `src/lib/services/analytics.service.ts`
 - **Goal:** Implement `getAnalyticsOverview` and `getAnalyticsTrends` with team membership guards, strict `coach`-only `playerId` filtering (forcing `caller.playerProfileId` for `player`/`scorer`), normalized custom-phase aggregation, over-by-over `runRateWorm`, and `lastN` `playerForm`.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-03` [API Routes]: `GET /analytics/overview` and `GET /analytics/trends` Endpoints
 - **Spec Ref:** [`docs/api/analytics.md`](../api/analytics.md), [`docs/api/README.md`](../api/README.md)
