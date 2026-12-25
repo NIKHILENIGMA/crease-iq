@@ -123,9 +123,15 @@
 - **Analytics Dashboard Redesign (`src/components/analytics/analytics-dashboard.tsx`, `src/components/analytics/analytics-charts.tsx`):**
   - Replaced raw HTML controls/tables/cards with `shadcn/ui` (`Card`, `Select`, `Input`, `Label`, `Badge`, `Button`, `Tabs`, `Table`, `Skeleton`).
   - Added meaningful filters (Player/Match `Select`, `All Time` / `Last 7 Days` / `Last 30 Days` range presets, segmented `Last 3/5/10` form window, and active filter `Badge` chips).
-  - Organized metrics into `Overview`, `Batting`, `Bowling`, and `Fielding` tabs with dedicated Recharts charts (`BattingScoringSplitChart`, `DismissalBreakdownChart`, `BattingPhaseChart`, `BattingFormChart`, `BowlingControlChart`, `BowlingFormChart`, `BowlingPhaseChart`, `FieldingBreakdownChart`).
+  - Organized metrics into `Overview`, `Batting`, `Bowling`, and `Fielding` tabs with dedicated Recharts charts (`BattingScoringSplitChart`, `DismissalBreakdownChart`, `BattingPhaseChart`, `BattingFormChart`, `BowlingControlChart`, `BowlingFormChart`, `BowlingPhaseChart`, `FieldingBreakdownChart`) (`32f9a62`).
+- **Team Hub Join Link & Match Toss Setup (`src/app/(dashboard)/teams/page.tsx`, `src/components/matches/match-list.tsx`, `src/lib/services/match.service.ts`, `src/lib/validators/matches.ts`):**
+  - Added a Coach-only **Join Link** button & `TeamJoinLinkDialog` directly on `/teams` cards so team owners can generate and copy 7-day `/join?token=...` links without leaving Team Hub (`9d80f91`).
+  - Added optional `firstBattingSide` to `updateMatchStatusSchema` / `updateMatchStatus` and a **Start Match · Toss & Innings** dialog in `match-list.tsx` so coaches pick which side bats first before starting a scheduled match (`9d80f91`).
+- **Unprotected Landing Page & Home Navigation (`src/app/page.tsx`, `src/components/layout/app-shell.tsx`, `src/app/(auth)/*/page.tsx`):**
+  - Replaced the generic Next.js starter page at `/` with a **Crimson Seam & Daylight Chalk** CreaseIQ landing page linking to `/signup`, `/login`, and `/teams` (`56a0cee`).
+  - Linked the sidebar/mobile CreaseIQ brand header + a dedicated **Home** icon button to `/`, and added **Back to Home** links on `/login`, `/signup`, and `/forgot-password` (`56a0cee`).
   - Verified `pnpm typecheck`, `pnpm test` (29/29 across 5 suites), and `pnpm build` (19/19 routes).
 
 ### Additional Conventions & Gotchas
 - **`@base-ui/react/select` `SelectValue` Label Formatting:** Base UI's `SelectValue` renders the raw `value` (e.g. UUID) unless given a `children` formatter function `(value) => ...`; use non-empty sentinel values like `'all'` instead of `''` for "All" options.
-- **Next Up:** Merge `feat/ui-polish-crimson-seam` into `main` when ready, then proceed to Slice `006` (`FEAT-06` — Post-Match Coaching Notes & Player Feedback).
+- **Next Up:** Merged `feat/ui-polish-crimson-seam` into `main`; proceed to Slice `006` (`FEAT-06` — Post-Match Coaching Notes & Player Feedback).
