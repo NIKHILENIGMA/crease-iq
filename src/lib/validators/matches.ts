@@ -204,6 +204,7 @@ export type CreateMatchInput = z.infer<typeof createMatchSchema>;
 
 export const updateMatchStatusSchema = z.object({
   status: z.enum(['live', 'completed', 'abandoned']),
+  firstBattingSide: inningsSideSchema.optional(),
 });
 export type UpdateMatchStatusInput = z.infer<typeof updateMatchStatusSchema>;
 

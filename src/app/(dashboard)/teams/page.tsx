@@ -3,8 +3,12 @@
 import {
   ArrowRight,
   BarChart3,
+  Check,
+  Copy,
+  Link2,
   MoreHorizontal,
   Plus,
+  RefreshCw,
   Search,
   ShieldCheck,
   Trophy,
@@ -21,6 +25,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -34,10 +39,124 @@ import {
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useTeamsQuery } from '@/hooks/use-teams';
+import { useCreateInviteMutation, useTeamsQuery } from '@/hooks/use-teams';
+import { ApiClientError } from '@/lib/api-client';
 import { useSession } from '@/lib/auth-client';
 import { cn } from '@/lib/utils';
-import type { TeamRole } from '@/lib/validators/teams';
+import type { TeamRole, TeamSummaryDto } from '@/lib/validators/teams';
+
+function TeamJoinLinkDialog({
+  team,
+  open,
+  onOpenChange,
+}: {
+  team: TeamSummaryDto | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const createInvite = useCreateInviteMutation(team?.teamId ?? '');
+  const [inviteUrl, setInviteUrl] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleGenerate() {
+    if (!team) return;
+    setError(null);
+    setCopied(false);
+    try {
+      const created = await createInvite.mutateAsync({ type: 'team_join' });
+      const url = created.inviteUrl;
+      setInviteUrl(url);
+      if (typeof navigator !== 'undefined' && navigator.clipboard) {
+        await navigator.clipboard.writeText(url).catch(() => {});
+        setCopied(true);
+      }
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : 'Unable to create join link');
+    }
+  }
+
+  async function handleCopy() {
+    if (!inviteUrl || typeof navigator === 'undefined' || !navigator.clipboard) return;
+    await navigator.clipboard.writeText(inviteUrl);
+    setCopied(true);
+  }
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) {
+          setInviteUrl(null);
+          setCopied(false);
+          setError(null);
+        }
+        onOpenChange(next);
+      }}
+    >
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2 font-heading">
+            <Link2 className="h-4 w-4 text-primary" />
+            Create Join Link{team ? ` · ${team.name}` : ''}
+          </DialogTitle>
+          <DialogDescription>
+            Generate a 7-day invite link so players can join this team automatically.
+          </DialogDescription>
+        </DialogHeader>
+
+        {error ? (
+          <div
+            role="alert"
+            className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+          >
+            {error}
+          </div>
+        ) : null}
+
+        {inviteUrl ? (
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <Input readOnly value={inviteUrl} className="bg-background font-mono text-xs" />
+              <Button type="button" variant="outline" size="sm" onClick={() => void handleCopy()}>
+                {copied ? (
+                  <>
+                    <Check className="mr-1.5 h-3.5 w-3.5 text-emerald-600" />
+                    Copied
+                  </>
+                ) : (
+                  <>
+                    <Copy className="mr-1.5 h-3.5 w-3.5" />
+                    Copy
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <p className="rounded-lg border border-dashed p-4 text-center text-xs text-muted-foreground">
+            Click <strong>Generate Join Link</strong> below to create a shareable invite URL.
+          </p>
+        )}
+
+        <DialogFooter>
+          <Button
+            type="button"
+            disabled={createInvite.isPending || !team}
+            onClick={() => void handleGenerate()}
+          >
+            <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
+            {createInvite.isPending
+              ? 'Generating...'
+              : inviteUrl
+                ? 'Regenerate Link'
+                : 'Generate Join Link'}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
 
 export default function TeamsPage() {
   const { data: session, isPending: sessionPending } = useSession();
@@ -45,6 +164,7 @@ export default function TeamsPage() {
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState<'all' | TeamRole>('all');
   const [createOpen, setCreateOpen] = useState(false);
+  const [joinLinkTeam, setJoinLinkTeam] = useState<TeamSummaryDto | null>(null);
 
   const filteredTeams = useMemo(() => {
     const list = teams ?? [];
@@ -295,6 +415,11 @@ export default function TeamsPage() {
                       <DropdownMenuItem render={<Link href={`/teams/${team.teamId}/roster`} />}>
                         Squad Roster
                       </DropdownMenuItem>
+                      {team.role === 'coach' ? (
+                        <DropdownMenuItem onClick={() => setJoinLinkTeam(team)}>
+                          Create Join Link
+                        </DropdownMenuItem>
+                      ) : null}
                       <DropdownMenuItem render={<Link href={`/teams/${team.teamId}/analytics`} />}>
                         Analytics
                       </DropdownMenuItem>
@@ -336,12 +461,23 @@ export default function TeamsPage() {
                 </div>
               </CardContent>
 
-              <CardFooter className="border-t border-border pt-3">
+              <CardFooter className="flex items-center gap-2 border-t border-border pt-3">
+                {team.role === 'coach' ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="shrink-0 gap-1.5"
+                    onClick={() => setJoinLinkTeam(team)}
+                  >
+                    <Link2 className="h-3.5 w-3.5" />
+                    <span>Join Link</span>
+                  </Button>
+                ) : null}
                 <Link
                   href={`/teams/${team.teamId}/matches`}
                   className={buttonVariants({
                     variant: team.role === 'coach' ? 'default' : 'outline',
-                    className: 'w-full justify-between',
+                    className: 'flex-1 justify-between',
                   })}
                 >
                   <span>Matches</span>
@@ -352,6 +488,14 @@ export default function TeamsPage() {
           ))}
         </div>
       )}
+
+      <TeamJoinLinkDialog
+        team={joinLinkTeam}
+        open={Boolean(joinLinkTeam)}
+        onOpenChange={(open) => {
+          if (!open) setJoinLinkTeam(null);
+        }}
+      />
     </main>
   );
 }

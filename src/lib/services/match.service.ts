@@ -280,8 +280,28 @@ export async function updateMatchStatus(
       .limit(1);
 
     if (existingInnings.length === 0) {
-      const firstBatting: InningsSide = existing.matchType === 'external' ? 'home' : 'squad_a';
-      const firstBowling: InningsSide = existing.matchType === 'external' ? 'away' : 'squad_b';
+      let firstBatting: InningsSide = existing.matchType === 'external' ? 'home' : 'squad_a';
+      if (input.firstBattingSide) {
+        const validSides: InningsSide[] =
+          existing.matchType === 'external' ? ['home', 'away'] : ['squad_a', 'squad_b'];
+        if (!validSides.includes(input.firstBattingSide)) {
+          throw new AppError(
+            'VALIDATION_ERROR',
+            `Invalid firstBattingSide "${input.firstBattingSide}" for ${existing.matchType} match`,
+            422,
+          );
+        }
+        firstBatting = input.firstBattingSide;
+      }
+
+      const firstBowling: InningsSide =
+        existing.matchType === 'external'
+          ? firstBatting === 'home'
+            ? 'away'
+            : 'home'
+          : firstBatting === 'squad_a'
+            ? 'squad_b'
+            : 'squad_a';
 
       await db.insert(innings).values([
         {

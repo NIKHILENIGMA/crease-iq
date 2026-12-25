@@ -29,8 +29,8 @@ export function useCreateMatch(teamId: string) {
 export function useUpdateMatchStatus(teamId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ matchId, status }: { matchId: string } & UpdateMatchStatusInput) =>
-      updateMatchStatusRequest(matchId, { status }),
+    mutationFn: ({ matchId, ...input }: { matchId: string } & UpdateMatchStatusInput) =>
+      updateMatchStatusRequest(matchId, input),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: matchKeys.byTeam(teamId) });
     },

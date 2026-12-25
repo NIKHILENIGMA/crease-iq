@@ -7,14 +7,30 @@ import { CreateMatchWizardDialog } from '@/components/matches/create-match-wizar
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useTeamMatches, useUpdateMatchStatus } from '@/hooks/use-matches';
 import { useTeamRosterQuery } from '@/hooks/use-teams';
 import { ApiClientError } from '@/lib/api-client';
 import { cn } from '@/lib/utils';
-import type { MatchStatus } from '@/lib/validators/matches';
+import type { InningsSide, MatchStatus, MatchSummaryDto } from '@/lib/validators/matches';
 
 type StatusFilter = 'all' | 'live' | 'scheduled' | 'completed';
 
@@ -38,9 +54,32 @@ export function MatchList({ teamId }: { teamId: string }) {
   const [actionError, setActionError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [startTarget, setStartTarget] = useState<MatchSummaryDto | null>(null);
+  const [firstBattingSide, setFirstBattingSide] = useState<InningsSide>('home');
 
   const isCoach = roster?.role === 'coach';
   const canScore = roster?.role === 'coach' || roster?.role === 'scorer';
+
+  function openStartDialog(match: MatchSummaryDto) {
+    setActionError(null);
+    setFirstBattingSide(match.matchType === 'external' ? 'home' : 'squad_a');
+    setStartTarget(match);
+  }
+
+  async function handleConfirmStartMatch() {
+    if (!startTarget) return;
+    setActionError(null);
+    try {
+      await updateStatus.mutateAsync({
+        matchId: startTarget.id,
+        status: 'live',
+        firstBattingSide,
+      });
+      setStartTarget(null);
+    } catch (err) {
+      setActionError(err instanceof ApiClientError ? err.message : 'Unable to start match');
+    }
+  }
 
   async function handleStatusChange(matchId: string, status: 'live' | 'completed' | 'abandoned') {
     setActionError(null);
@@ -223,7 +262,7 @@ export function MatchList({ teamId }: { teamId: string }) {
                       <Button
                         size="sm"
                         disabled={updateStatus.isPending}
-                        onClick={() => void handleStatusChange(match.id, 'live')}
+                        onClick={() => openStartDialog(match)}
                         className="gap-1.5"
                       >
                         <Play className="h-3.5 w-3.5" />
@@ -256,6 +295,101 @@ export function MatchList({ teamId }: { teamId: string }) {
           ))}
         </div>
       )}
+
+      <Dialog
+        open={Boolean(startTarget)}
+        onOpenChange={(open) => {
+          if (!open) setStartTarget(null);
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="font-heading">Start Match · Toss & Innings</DialogTitle>
+            <DialogDescription>
+              {startTarget
+                ? `Choose which side is batting first in ${startTarget.title}.`
+                : 'Choose which side is batting first.'}
+            </DialogDescription>
+          </DialogHeader>
+
+          {startTarget ? (
+            <div className="space-y-4">
+              {(() => {
+                const sideOptions: Array<{ value: InningsSide; label: string }> =
+                  startTarget.matchType === 'external'
+                    ? [
+                        { value: 'home', label: 'Home (Your Team)' },
+                        { value: 'away', label: startTarget.opponentName ?? 'Away' },
+                      ]
+                    : [
+                        { value: 'squad_a', label: 'Squad A' },
+                        { value: 'squad_b', label: 'Squad B' },
+                      ];
+                const battingLabel =
+                  sideOptions.find((s) => s.value === firstBattingSide)?.label ?? '';
+                const bowlingLabel =
+                  sideOptions.find((s) => s.value !== firstBattingSide)?.label ?? '';
+
+                return (
+                  <>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="start-batting-side">Batting First (1st Innings) *</Label>
+                      <Select
+                        value={firstBattingSide}
+                        onValueChange={(v) => v && setFirstBattingSide(v as InningsSide)}
+                      >
+                        <SelectTrigger id="start-batting-side" className="w-full bg-background">
+                          <SelectValue placeholder="Select batting team">
+                            {(value: string | null) =>
+                              sideOptions.find((s) => s.value === value)?.label ??
+                              'Select batting team'
+                            }
+                          </SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                          {sideOptions.map((opt) => (
+                            <SelectItem key={opt.value} value={opt.value}>
+                              {opt.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2.5 rounded-lg border border-border bg-muted/30 p-3 text-xs">
+                      <div>
+                        <p className="font-mono text-[10px] font-semibold uppercase text-primary">
+                          Batting 1st
+                        </p>
+                        <p className="mt-0.5 font-semibold">{battingLabel}</p>
+                      </div>
+                      <div>
+                        <p className="font-mono text-[10px] font-semibold uppercase text-muted-foreground">
+                          Bowling 1st
+                        </p>
+                        <p className="mt-0.5 font-semibold">{bowlingLabel}</p>
+                      </div>
+                    </div>
+                  </>
+                );
+              })()}
+            </div>
+          ) : null}
+
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setStartTarget(null)}>
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              disabled={updateStatus.isPending}
+              onClick={() => void handleConfirmStartMatch()}
+            >
+              {updateStatus.isPending ? 'Starting...' : 'Confirm & Start Match'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
