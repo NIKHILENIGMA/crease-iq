@@ -6,6 +6,7 @@ import {
   CalendarDays,
   Check,
   ChevronsUpDown,
+  Home,
   LayoutGrid,
   LogOut,
   Menu,
@@ -165,18 +166,29 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex h-full flex-col justify-between bg-card text-card-foreground">
       <div>
-        <div className="flex items-center gap-2.5 px-5 py-5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
-            <Shield className="h-4 w-4" />
-          </div>
-          <div className="leading-tight">
-            <span className="font-heading text-lg font-bold tracking-tight text-foreground">
-              CreaseIQ
-            </span>
-            <p className="font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-              Matchday Ops
-            </p>
-          </div>
+        <div className="flex items-center justify-between px-5 py-5">
+          <Link href="/" onClick={onNavigate} className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
+              <Shield className="h-4 w-4" />
+            </div>
+            <div className="leading-tight">
+              <span className="font-heading text-lg font-bold tracking-tight text-foreground">
+                CreaseIQ
+              </span>
+              <p className="font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                Matchday Ops
+              </p>
+            </div>
+          </Link>
+          <Link
+            href="/"
+            onClick={onNavigate}
+            aria-label="Go to Home page"
+            title="Home"
+            className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+          >
+            <Home className="h-4 w-4" />
+          </Link>
         </div>
 
         <Separator />
@@ -391,7 +403,7 @@ export function SharedAppShell({ children }: { children: ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         {!isMobileScorerRoute && (
           <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-card px-4 lg:hidden">
-            <Link href="/teams" className="flex items-center gap-2">
+            <Link href="/" className="flex items-center gap-2">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
                 <Shield className="h-4 w-4" />
               </div>

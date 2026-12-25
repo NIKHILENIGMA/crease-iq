@@ -1,8 +1,9 @@
 'use client';
 
+import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { type FormEvent, useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { authClient } from '@/lib/auth-client';
 
 export default function ForgotPasswordPage() {
@@ -35,6 +36,19 @@ export default function ForgotPasswordPage() {
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-4 py-10">
+      <div className="mb-4">
+        <Link
+          href="/"
+          className={buttonVariants({
+            variant: 'ghost',
+            size: 'sm',
+            className: 'gap-1.5 px-2 text-muted-foreground',
+          })}
+        >
+          <ArrowLeft className="h-4 w-4" />
+          <span>Back to Home</span>
+        </Link>
+      </div>
       <div className="rounded-xl border bg-card p-6 shadow-sm">
         <h1 className="text-2xl font-semibold tracking-tight">Reset password</h1>
         <p className="mt-1 text-sm text-muted-foreground">
