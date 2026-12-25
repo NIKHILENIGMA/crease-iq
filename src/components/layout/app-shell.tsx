@@ -1,12 +1,32 @@
 'use client';
 
-import { Activity, BarChart3, CalendarDays, LogOut, Menu, Shield, Users } from 'lucide-react';
+import {
+  Activity,
+  BarChart3,
+  CalendarDays,
+  Check,
+  ChevronsUpDown,
+  LayoutGrid,
+  LogOut,
+  Menu,
+  Shield,
+  Users,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useParams, usePathname, useRouter } from 'next/navigation';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
@@ -14,8 +34,10 @@ import { useTeamsQuery } from '@/hooks/use-teams';
 import { signOut, useSession } from '@/lib/auth-client';
 import { cn } from '@/lib/utils';
 
+const ACTIVE_TEAM_STORAGE_KEY = 'creaseiq.activeTeamId';
+
 interface NavItem {
-  key: 'teams' | 'matches' | 'scorer' | 'analytics';
+  key: 'teams' | 'roster' | 'matches' | 'scorer' | 'analytics';
   label: string;
   href: string;
   disabled?: boolean;
@@ -36,16 +58,58 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const { data: session } = useSession();
   const { data: teams } = useTeamsQuery();
   const [inviteCode, setInviteCode] = useState('');
+  const [storedTeamId, setStoredTeamId] = useState<string | null>(null);
 
-  const activeTeamId = params?.teamId ?? teams?.[0]?.teamId ?? null;
-  const activeTeam = teams?.find((t) => t.teamId === activeTeamId) ?? teams?.[0];
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(ACTIVE_TEAM_STORAGE_KEY);
+      if (saved) setStoredTeamId(saved);
+    } catch {
+      // Ignore storage access errors in restricted environments
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!params?.teamId) return;
+    setStoredTeamId(params.teamId);
+    try {
+      window.localStorage.setItem(ACTIVE_TEAM_STORAGE_KEY, params.teamId);
+    } catch {
+      // Ignore storage access errors in restricted environments
+    }
+  }, [params?.teamId]);
+
+  const resolvedStoredTeam = teams?.find((t) => t.teamId === storedTeamId);
+  const activeTeamId = params?.teamId ?? resolvedStoredTeam?.teamId ?? teams?.[0]?.teamId ?? null;
+  const activeTeam = teams?.find((t) => t.teamId === activeTeamId) ?? teams?.[0] ?? null;
   const activeMatchId = params?.matchId ?? null;
 
-  const navItems: NavItem[] = [
+  const handleSelectTeam = (teamId: string) => {
+    setStoredTeamId(teamId);
+    try {
+      window.localStorage.setItem(ACTIVE_TEAM_STORAGE_KEY, teamId);
+    } catch {
+      // Ignore storage access errors in restricted environments
+    }
+    onNavigate?.();
+
+    if (pathname.includes('/analytics')) {
+      router.push(`/teams/${teamId}/analytics`);
+    } else if (pathname.includes('/roster')) {
+      router.push(`/teams/${teamId}/roster`);
+    } else if (pathname.includes('/matches/new')) {
+      router.push(`/teams/${teamId}/matches/new`);
+    } else if (pathname.includes('/matches')) {
+      router.push(`/teams/${teamId}/matches`);
+    }
+  };
+
+  const workspaceNavItems: NavItem[] = [
     {
-      key: 'teams',
-      label: 'Teams',
-      href: '/teams',
+      key: 'roster',
+      label: 'Roster',
+      href: activeTeamId ? `/teams/${activeTeamId}/roster` : '/teams',
+      disabled: !activeTeamId,
       icon: Users,
     },
     {
@@ -82,7 +146,8 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
     if (key === 'matches') {
       return pathname.includes('/matches') && !pathname.endsWith('/score');
     }
-    return pathname === '/teams' || pathname.includes('/roster');
+    if (key === 'roster') return pathname.includes('/roster');
+    return pathname === '/teams';
   };
 
   const handleJoinSubmit = (e: React.FormEvent) => {
@@ -116,29 +181,132 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
         <Separator />
 
-        <nav aria-label="Primary navigation" className="space-y-1 px-3 py-4">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = isNavActive(item.key);
-            return (
-              <Link
-                key={item.key}
-                href={item.href}
-                onClick={onNavigate}
-                aria-disabled={item.disabled}
-                className={cn(
-                  'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
-                  active
-                    ? 'border-l-2 border-primary bg-accent text-accent-foreground'
-                    : 'text-muted-foreground hover:bg-secondary hover:text-foreground',
-                  item.disabled && 'pointer-events-none opacity-45',
+        <div className="px-3 pt-3">
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="h-auto w-full justify-between gap-2 border-border bg-background px-2.5 py-2 text-left hover:bg-secondary/60"
+                />
+              }
+            >
+              <div className="flex min-w-0 items-center gap-2.5">
+                <Avatar className="h-8 w-8 shrink-0 border border-border">
+                  <AvatarFallback className="bg-primary/10 font-heading text-xs font-bold text-primary">
+                    {activeTeam ? getInitials(activeTeam.name) : '—'}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-semibold text-foreground">
+                    {activeTeam ? activeTeam.name : 'No team selected'}
+                  </p>
+                  <p className="truncate font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                    {activeTeam ? `${activeTeam.role} workspace` : 'Create or join a team'}
+                  </p>
+                </div>
+              </div>
+              <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-58">
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>Team Workspaces</DropdownMenuLabel>
+                {teams && teams.length > 0 ? (
+                  teams.map((team) => {
+                    const isSelected = team.teamId === activeTeamId;
+                    return (
+                      <DropdownMenuItem
+                        key={team.teamId}
+                        onClick={() => handleSelectTeam(team.teamId)}
+                        className="flex items-center justify-between gap-2 py-1.5"
+                      >
+                        <div className="flex min-w-0 items-center gap-2">
+                          <Avatar className="h-6 w-6 shrink-0 border border-border">
+                            <AvatarFallback className="bg-accent font-heading text-[10px] font-semibold text-accent-foreground">
+                              {getInitials(team.name)}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="min-w-0">
+                            <p className="truncate text-xs font-medium">{team.name}</p>
+                            <p className="font-mono text-[10px] uppercase text-muted-foreground">
+                              {team.role}
+                            </p>
+                          </div>
+                        </div>
+                        {isSelected ? (
+                          <Check className="h-3.5 w-3.5 shrink-0 text-primary" />
+                        ) : null}
+                      </DropdownMenuItem>
+                    );
+                  })
+                ) : (
+                  <DropdownMenuItem disabled className="text-xs text-muted-foreground">
+                    No teams yet
+                  </DropdownMenuItem>
                 )}
+              </DropdownMenuGroup>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={() => {
+                  onNavigate?.();
+                  router.push('/teams');
+                }}
+                className="gap-2 text-xs font-medium"
               >
-                <Icon className={cn('h-4 w-4 shrink-0', active && 'text-primary')} />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
+                <LayoutGrid className="h-3.5 w-3.5" />
+                <span>Manage All Teams</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+
+        <nav aria-label="Primary navigation" className="space-y-4 px-3 py-4">
+          <div className="space-y-1">
+            <Link
+              href="/teams"
+              onClick={onNavigate}
+              className={cn(
+                'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                isNavActive('teams')
+                  ? 'border-l-2 border-primary bg-accent text-accent-foreground'
+                  : 'text-muted-foreground hover:bg-secondary hover:text-foreground',
+              )}
+            >
+              <LayoutGrid
+                className={cn('h-4 w-4 shrink-0', isNavActive('teams') && 'text-primary')}
+              />
+              <span>All Teams</span>
+            </Link>
+          </div>
+
+          <div className="space-y-1">
+            <p className="truncate px-3 pb-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              {activeTeam ? `Workspace · ${activeTeam.name}` : 'Team Workspace'}
+            </p>
+            {workspaceNavItems.map((item) => {
+              const Icon = item.icon;
+              const active = isNavActive(item.key);
+              return (
+                <Link
+                  key={item.key}
+                  href={item.href}
+                  onClick={onNavigate}
+                  aria-disabled={item.disabled}
+                  className={cn(
+                    'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+                    active
+                      ? 'border-l-2 border-primary bg-accent text-accent-foreground'
+                      : 'text-muted-foreground hover:bg-secondary hover:text-foreground',
+                    item.disabled && 'pointer-events-none opacity-45',
+                  )}
+                >
+                  <Icon className={cn('h-4 w-4 shrink-0', active && 'text-primary')} />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
         </nav>
       </div>
 
