@@ -109,3 +109,23 @@
 - **Next.js 16 Layout `Suspense` for URL Hooks:** Any client shell in `src/app/(dashboard)/layout.tsx` that calls `usePathname()` or `useParams()` must be wrapped in `<Suspense>` for `next build` (Cache Components enabled) to prerender dynamic routes.
 - **`shadcn/ui` `Label` + Biome:** Generated `src/components/ui/label.tsx` triggers Biome `lint/a11y/noLabelWithoutControl` because `htmlFor` is passed via `...props`; keep the `biome-ignore` comment above `<label>`.
 - **Next Up:** Merge `feat/ui-polish-crimson-seam` into `main` when ready, then proceed to Slice `006` (`FEAT-06` — Post-Match Coaching Notes & Player Feedback).
+
+---
+
+## 2026-12-25 — Live Scorer UX, Team Workspace Switcher & Analytics Redesign
+
+### Completed
+- **Live Scorer UX (`src/components/scorer/`, `src/lib/services/scoring.service.ts`, `src/lib/validators/scoring.ts`):**
+  - Added `OpeningPlayersDialog` (`src/components/scorer/opening-players-dialog.tsx`) that pops up when a new innings starts (`mergedDeliveries.length === 0`), prompting for Opening Striker, Opening Non-Striker, and Opening Bowler (filtering bowlers to Bowlers/All-Rounders via `bowlingStyle`, with a safe fallback if none are tagged) (`72dc889`).
+  - Replaced directly editable `<select>` inputs in `live-scorer.tsx` with read-only Active Players cards + an **Edit** toggle using `shadcn/ui` `Select` components, and added `Bat:` / `Bowl:` team differentiator badges in the header and player groups (`72dc889`).
+- **Team Workspace Switcher (`src/components/layout/app-shell.tsx`):**
+  - Added a `DropdownMenu` Team Workspace Switcher at the top of the sidebar with `localStorage` (`creaseiq.activeTeamId`) persistence, smart route switching across `/roster`, `/matches`, and `/analytics`, and scoped workspace navigation links (`4770f38`).
+- **Analytics Dashboard Redesign (`src/components/analytics/analytics-dashboard.tsx`, `src/components/analytics/analytics-charts.tsx`):**
+  - Replaced raw HTML controls/tables/cards with `shadcn/ui` (`Card`, `Select`, `Input`, `Label`, `Badge`, `Button`, `Tabs`, `Table`, `Skeleton`).
+  - Added meaningful filters (Player/Match `Select`, `All Time` / `Last 7 Days` / `Last 30 Days` range presets, segmented `Last 3/5/10` form window, and active filter `Badge` chips).
+  - Organized metrics into `Overview`, `Batting`, `Bowling`, and `Fielding` tabs with dedicated Recharts charts (`BattingScoringSplitChart`, `DismissalBreakdownChart`, `BattingPhaseChart`, `BattingFormChart`, `BowlingControlChart`, `BowlingFormChart`, `BowlingPhaseChart`, `FieldingBreakdownChart`).
+  - Verified `pnpm typecheck`, `pnpm test` (29/29 across 5 suites), and `pnpm build` (19/19 routes).
+
+### Additional Conventions & Gotchas
+- **`@base-ui/react/select` `SelectValue` Label Formatting:** Base UI's `SelectValue` renders the raw `value` (e.g. UUID) unless given a `children` formatter function `(value) => ...`; use non-empty sentinel values like `'all'` instead of `''` for "All" options.
+- **Next Up:** Merge `feat/ui-polish-crimson-seam` into `main` when ready, then proceed to Slice `006` (`FEAT-06` — Post-Match Coaching Notes & Player Feedback).
