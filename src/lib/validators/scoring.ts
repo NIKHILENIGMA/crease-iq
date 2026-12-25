@@ -182,6 +182,8 @@ export interface ScorerSquadMemberDto {
   playerProfileId: string | null;
   displayName: string;
   battingOrder: number | null;
+  battingStyle: string | null;
+  bowlingStyle: string | null;
 }
 
 export interface ScorerDeliveryDto {

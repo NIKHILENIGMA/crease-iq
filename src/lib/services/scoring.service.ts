@@ -110,6 +110,8 @@ export async function getScorerState(
         placeholderName: matchSquads.placeholderName,
         profileName: playerProfiles.displayName,
         battingOrder: matchSquads.battingOrder,
+        battingStyle: playerProfiles.battingStyle,
+        bowlingStyle: playerProfiles.bowlingStyle,
       })
       .from(matchSquads)
       .leftJoin(playerProfiles, eq(matchSquads.playerProfileId, playerProfiles.id))
@@ -150,6 +152,8 @@ export async function getScorerState(
       playerProfileId: row.playerProfileId,
       displayName: row.profileName ?? row.placeholderName ?? 'Unknown Player',
       battingOrder: row.battingOrder,
+      battingStyle: row.battingStyle ?? null,
+      bowlingStyle: row.bowlingStyle ?? null,
     })),
     innings: inningsRows.map((row) => ({
       id: row.id,

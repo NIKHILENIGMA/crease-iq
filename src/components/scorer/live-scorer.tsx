@@ -1,19 +1,39 @@
 'use client';
 
-import { ArrowLeftRight, CheckCircle2, CloudOff, RefreshCw, Undo2 } from 'lucide-react';
+import { ArrowLeftRight, CheckCircle2, CloudOff, Pencil, RefreshCw, Undo2 } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { BowlerSheet } from '@/components/scorer/bowler-sheet';
+import { OpeningPlayersDialog } from '@/components/scorer/opening-players-dialog';
 import { WicketSheet } from '@/components/scorer/wicket-sheet';
+import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { type SyncStatus, shouldAutoRotateStrike, useScorer } from '@/hooks/use-scorer';
 import type { InningsSide } from '@/lib/validators/matches';
 import type {
   ExtraType,
   ScorerDeliveryDto,
+  ScorerSquadMemberDto,
   ScorerStateDto,
   WicketType,
 } from '@/lib/validators/scoring';
+
+function resolvePlayerName(
+  squad: ScorerSquadMemberDto[],
+  id: string | null,
+  placeholder: string,
+): string {
+  if (!id) return placeholder;
+  return squad.find((p) => p.id === id)?.displayName ?? placeholder;
+}
 
 function formatSideName(side: InningsSide, match: ScorerStateDto['match']): string {
   if (side === 'squad_a') return 'Squad A';
@@ -73,11 +93,17 @@ export function LiveScorer({ teamId, matchId }: { teamId: string; matchId: strin
   const [strikerId, setStrikerId] = useState('');
   const [nonStrikerId, setNonStrikerId] = useState('');
   const [bowlerId, setBowlerId] = useState('');
+  const [confirmedInningsIds, setConfirmedInningsIds] = useState<Record<string, boolean>>({});
+  const [isEditingPlayers, setIsEditingPlayers] = useState(false);
+  const [draftStrikerId, setDraftStrikerId] = useState('');
+  const [draftNonStrikerId, setDraftNonStrikerId] = useState('');
+  const [draftBowlerId, setDraftBowlerId] = useState('');
   const [selectedExtra, setSelectedExtra] = useState<ExtraType>('none');
   const [wicketOpen, setWicketOpen] = useState(false);
   const [bowlerPromptOver, setBowlerPromptOver] = useState<number | null>(null);
   const [previousBowlerId, setPreviousBowlerId] = useState('');
   const [actionError, setActionError] = useState<string | null>(null);
+  const prevInningsIdRef = useRef<string | null>(null);
 
   const activeInnings = useMemo(
     () => data?.innings.find((inn) => inn.id === data.activeInningsId) ?? null,
@@ -141,19 +167,29 @@ export function LiveScorer({ teamId, matchId }: { teamId: string; matchId: strin
   }, [data, activeInnings]);
 
   useEffect(() => {
+    const currentId = activeInnings?.id ?? null;
+    if (prevInningsIdRef.current !== null && prevInningsIdRef.current !== currentId) {
+      setStrikerId('');
+      setNonStrikerId('');
+      setBowlerId('');
+      setSelectedExtra('none');
+      setPreviousBowlerId('');
+      setBowlerPromptOver(null);
+      setIsEditingPlayers(false);
+      setActionError(null);
+    }
+    prevInningsIdRef.current = currentId;
+  }, [activeInnings?.id]);
+
+  useEffect(() => {
+    if (mergedDeliveries.length === 0) return;
+    const last = mergedDeliveries[mergedDeliveries.length - 1];
     if (battingSquad.length >= 2 && (!strikerId || !nonStrikerId)) {
-      const last = mergedDeliveries[mergedDeliveries.length - 1];
-      if (last) {
-        setStrikerId(last.strikerSquadId);
-        setNonStrikerId(last.nonStrikerSquadId);
-      } else {
-        setStrikerId(battingSquad[0].id);
-        setNonStrikerId(battingSquad[1].id);
-      }
+      setStrikerId(last.strikerSquadId);
+      setNonStrikerId(last.nonStrikerSquadId);
     }
     if (bowlingSquad.length >= 1 && !bowlerId) {
-      const last = mergedDeliveries[mergedDeliveries.length - 1];
-      setBowlerId(last ? last.bowlerSquadId : bowlingSquad[0].id);
+      setBowlerId(last.bowlerSquadId);
     }
   }, [battingSquad, bowlingSquad, bowlerId, mergedDeliveries, nonStrikerId, strikerId]);
 
@@ -195,8 +231,16 @@ export function LiveScorer({ teamId, matchId }: { teamId: string; matchId: strin
     );
   }
 
-  const striker = battingSquad.find((p) => p.id === strikerId) ?? battingSquad[0];
-  const nonStriker = battingSquad.find((p) => p.id === nonStrikerId) ?? battingSquad[1];
+  const striker = battingSquad.find((p) => p.id === strikerId) ?? null;
+  const nonStriker = battingSquad.find((p) => p.id === nonStrikerId) ?? null;
+  const bowler = bowlingSquad.find((p) => p.id === bowlerId) ?? null;
+
+  const battingTeamName = activeInnings
+    ? formatSideName(activeInnings.battingSide, data.match)
+    : '—';
+  const bowlingTeamName = activeInnings
+    ? formatSideName(activeInnings.bowlingSide, data.match)
+    : '—';
 
   async function handleRunTap(runs: number) {
     if (!striker || !nonStriker || !bowlerId || !data) {
@@ -299,6 +343,38 @@ export function LiveScorer({ teamId, matchId }: { teamId: string; matchId: strin
   }
 
   const isMatchLive = data.match.status === 'live';
+  const showOpeningDialog =
+    isMatchLive &&
+    Boolean(activeInnings) &&
+    !isChaseWon &&
+    !matchResultMessage &&
+    mergedDeliveries.length === 0 &&
+    Boolean(activeInnings && !confirmedInningsIds[activeInnings.id]) &&
+    battingSquad.length >= 2 &&
+    bowlingSquad.length >= 1;
+
+  function openPlayerEditor() {
+    setDraftStrikerId(strikerId);
+    setDraftNonStrikerId(nonStrikerId);
+    setDraftBowlerId(bowlerId);
+    setIsEditingPlayers(true);
+  }
+
+  function savePlayerEditor() {
+    if (!draftStrikerId || !draftNonStrikerId || !draftBowlerId) {
+      setActionError('Select striker, non-striker, and bowler.');
+      return;
+    }
+    if (draftStrikerId === draftNonStrikerId) {
+      setActionError('Striker and non-striker must be different players.');
+      return;
+    }
+    setActionError(null);
+    setStrikerId(draftStrikerId);
+    setNonStrikerId(draftNonStrikerId);
+    setBowlerId(draftBowlerId);
+    setIsEditingPlayers(false);
+  }
 
   return (
     <div className="mx-auto max-w-md space-y-4 pb-8">
@@ -319,6 +395,16 @@ export function LiveScorer({ teamId, matchId }: { teamId: string; matchId: strin
                 ({liveTotals.oversDisplay} / {data.match.oversLimit} ov)
               </span>
             </p>
+            {activeInnings ? (
+              <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                <Badge variant="default" className="font-mono text-[10px] uppercase">
+                  Bat: {battingTeamName}
+                </Badge>
+                <Badge variant="secondary" className="font-mono text-[10px] uppercase">
+                  Bowl: {bowlingTeamName}
+                </Badge>
+              </div>
+            ) : null}
             {targetRuns !== null && activeInnings ? (
               <p className="mt-0.5 font-mono text-xs font-medium text-emerald-700">
                 {matchResultMessage
@@ -383,67 +469,189 @@ export function LiveScorer({ teamId, matchId }: { teamId: string; matchId: strin
         </div>
       ) : (
         <>
-          <div className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-3">
-            <div className="space-y-1">
-              <label htmlFor="striker-select" className="text-xs font-medium text-muted-foreground">
-                Striker *
-              </label>
-              <select
-                id="striker-select"
-                value={strikerId}
-                onChange={(e) => setStrikerId(e.target.value)}
-                className="h-10 w-full rounded-md border bg-background px-2.5 text-sm"
-              >
-                {battingSquad
-                  .filter((p) => !dismissedIds.has(p.id))
-                  .map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.displayName}
-                    </option>
-                  ))}
-              </select>
+          <div className="space-y-3 rounded-xl border border-border bg-card p-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Active Players
+              </span>
+              {!isEditingPlayers ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={openPlayerEditor}
+                  className="h-8 gap-1.5 text-xs"
+                >
+                  <Pencil className="h-3.5 w-3.5" />
+                  Edit
+                </Button>
+              ) : (
+                <div className="flex items-center gap-1.5">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setIsEditingPlayers(false)}
+                    className="h-8 text-xs"
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="default"
+                    size="sm"
+                    disabled={
+                      !draftStrikerId ||
+                      !draftNonStrikerId ||
+                      !draftBowlerId ||
+                      draftStrikerId === draftNonStrikerId
+                    }
+                    onClick={savePlayerEditor}
+                    className="h-8 text-xs"
+                  >
+                    Save
+                  </Button>
+                </div>
+              )}
             </div>
 
-            <div className="space-y-1">
-              <label
-                htmlFor="non-striker-select"
-                className="text-xs font-medium text-muted-foreground"
-              >
-                Non-Striker
-              </label>
-              <select
-                id="non-striker-select"
-                value={nonStrikerId}
-                onChange={(e) => setNonStrikerId(e.target.value)}
-                className="h-10 w-full rounded-md border bg-background px-2.5 text-sm"
-              >
-                {battingSquad
-                  .filter((p) => !dismissedIds.has(p.id))
-                  .map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.displayName}
-                    </option>
-                  ))}
-              </select>
-            </div>
+            {!isEditingPlayers ? (
+              <div className="space-y-2.5">
+                <div className="space-y-1.5 rounded-lg border border-primary/20 bg-primary/5 p-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-primary">
+                      Batting · {battingTeamName}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="rounded-md border border-border/70 bg-background px-2.5 py-2">
+                      <p className="text-[11px] font-medium text-muted-foreground">Striker *</p>
+                      <p className="truncate text-sm font-semibold">
+                        {striker ? striker.displayName : 'Not selected'}
+                      </p>
+                    </div>
+                    <div className="rounded-md border border-border/70 bg-background px-2.5 py-2">
+                      <p className="text-[11px] font-medium text-muted-foreground">Non-Striker</p>
+                      <p className="truncate text-sm font-semibold">
+                        {nonStriker ? nonStriker.displayName : 'Not selected'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
 
-            <div className="space-y-1">
-              <label htmlFor="bowler-select" className="text-xs font-medium text-muted-foreground">
-                Bowler
-              </label>
-              <select
-                id="bowler-select"
-                value={bowlerId}
-                onChange={(e) => setBowlerId(e.target.value)}
-                className="h-10 w-full rounded-md border bg-background px-2.5 text-sm"
-              >
-                {bowlingSquad.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.displayName}
-                  </option>
-                ))}
-              </select>
-            </div>
+                <div className="space-y-1.5 rounded-lg border border-border bg-muted/30 p-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      Bowling · {bowlingTeamName}
+                    </span>
+                  </div>
+                  <div className="rounded-md border border-border/70 bg-background px-2.5 py-2">
+                    <p className="text-[11px] font-medium text-muted-foreground">Bowler</p>
+                    <p className="truncate text-sm font-semibold">
+                      {bowler ? bowler.displayName : 'Not selected'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <div className="space-y-2.5 rounded-lg border border-primary/20 bg-primary/5 p-3">
+                  <span className="block font-mono text-[10px] font-semibold uppercase tracking-wider text-primary">
+                    Batting · {battingTeamName}
+                  </span>
+                  <div className="grid gap-2.5 sm:grid-cols-2">
+                    <div className="space-y-1">
+                      <Label htmlFor="striker-select" className="text-xs text-muted-foreground">
+                        Striker *
+                      </Label>
+                      <Select
+                        value={draftStrikerId}
+                        onValueChange={(v) => v && setDraftStrikerId(v)}
+                      >
+                        <SelectTrigger id="striker-select" className="w-full bg-background">
+                          <SelectValue placeholder="Select striker">
+                            {(value: string | null) =>
+                              resolvePlayerName(battingSquad, value, 'Select striker')
+                            }
+                          </SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                          {battingSquad
+                            .filter((p) => !dismissedIds.has(p.id))
+                            .map((p) => (
+                              <SelectItem
+                                key={p.id}
+                                value={p.id}
+                                disabled={p.id === draftNonStrikerId}
+                              >
+                                {p.displayName}
+                              </SelectItem>
+                            ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div className="space-y-1">
+                      <Label htmlFor="non-striker-select" className="text-xs text-muted-foreground">
+                        Non-Striker
+                      </Label>
+                      <Select
+                        value={draftNonStrikerId}
+                        onValueChange={(v) => v && setDraftNonStrikerId(v)}
+                      >
+                        <SelectTrigger id="non-striker-select" className="w-full bg-background">
+                          <SelectValue placeholder="Select non-striker">
+                            {(value: string | null) =>
+                              resolvePlayerName(battingSquad, value, 'Select non-striker')
+                            }
+                          </SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                          {battingSquad
+                            .filter((p) => !dismissedIds.has(p.id))
+                            .map((p) => (
+                              <SelectItem
+                                key={p.id}
+                                value={p.id}
+                                disabled={p.id === draftStrikerId}
+                              >
+                                {p.displayName}
+                              </SelectItem>
+                            ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-2 rounded-lg border border-border bg-muted/30 p-3">
+                  <span className="block font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    Bowling · {bowlingTeamName}
+                  </span>
+                  <div className="space-y-1">
+                    <Label htmlFor="bowler-select" className="text-xs text-muted-foreground">
+                      Bowler
+                    </Label>
+                    <Select value={draftBowlerId} onValueChange={(v) => v && setDraftBowlerId(v)}>
+                      <SelectTrigger id="bowler-select" className="w-full bg-background">
+                        <SelectValue placeholder="Select bowler">
+                          {(value: string | null) =>
+                            resolvePlayerName(bowlingSquad, value, 'Select bowler')
+                          }
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        {bowlingSquad.map((p) => (
+                          <SelectItem key={p.id} value={p.id}>
+                            {p.displayName}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="flex items-center gap-2 overflow-x-auto rounded-xl border border-border bg-card px-3.5 py-2.5">
@@ -544,6 +752,28 @@ export function LiveScorer({ teamId, matchId }: { teamId: string; matchId: strin
           </div>
         </>
       )}
+
+      {showOpeningDialog && activeInnings ? (
+        <OpeningPlayersDialog
+          open={showOpeningDialog}
+          inningsNumber={activeInnings.inningsNumber}
+          battingTeamName={battingTeamName}
+          bowlingTeamName={bowlingTeamName}
+          battingSquad={battingSquad}
+          bowlingSquad={bowlingSquad}
+          onConfirm={({
+            strikerId: nextStriker,
+            nonStrikerId: nextNonStriker,
+            bowlerId: nextBowler,
+          }) => {
+            setStrikerId(nextStriker);
+            setNonStrikerId(nextNonStriker);
+            setBowlerId(nextBowler);
+            setConfirmedInningsIds((prev) => ({ ...prev, [activeInnings.id]: true }));
+            setActionError(null);
+          }}
+        />
+      ) : null}
 
       {wicketOpen && striker && nonStriker ? (
         <WicketSheet
