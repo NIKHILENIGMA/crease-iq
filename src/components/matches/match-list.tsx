@@ -18,6 +18,15 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from '@/components/ui/pagination';
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -33,6 +42,27 @@ import { cn } from '@/lib/utils';
 import type { InningsSide, MatchStatus, MatchSummaryDto } from '@/lib/validators/matches';
 
 type StatusFilter = 'all' | 'live' | 'scheduled' | 'completed';
+
+const MATCHES_PER_PAGE = 6;
+
+type PageToken = number | 'ellipsis-left' | 'ellipsis-right';
+
+function buildPageTokens(current: number, total: number): PageToken[] {
+  if (total <= 5) {
+    return Array.from({ length: total }, (_, idx) => idx + 1);
+  }
+  const tokens: PageToken[] = [1];
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+
+  if (start > 2) tokens.push('ellipsis-left');
+  for (let p = start; p <= end; p += 1) {
+    tokens.push(p);
+  }
+  if (end < total - 1) tokens.push('ellipsis-right');
+  tokens.push(total);
+  return tokens;
+}
 
 const STATUS_BADGE_CLASSES: Record<MatchStatus, string> = {
   scheduled: 'bg-amber-500/10 text-amber-700 border-amber-500/20',
@@ -54,6 +84,7 @@ export function MatchList({ teamId }: { teamId: string }) {
   const [actionError, setActionError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [currentPage, setCurrentPage] = useState(1);
   const [startTarget, setStartTarget] = useState<MatchSummaryDto | null>(null);
   const [firstBattingSide, setFirstBattingSide] = useState<InningsSide>('home');
 
@@ -159,13 +190,22 @@ export function MatchList({ teamId }: { teamId: string }) {
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setCurrentPage(1);
+            }}
             placeholder="Search opponent or title..."
             className="bg-card pl-9"
           />
         </div>
 
-        <Tabs value={statusFilter} onValueChange={(v) => setStatusFilter(v as StatusFilter)}>
+        <Tabs
+          value={statusFilter}
+          onValueChange={(v) => {
+            setStatusFilter(v as StatusFilter);
+            setCurrentPage(1);
+          }}
+        >
           <TabsList className="flex-wrap">
             <TabsTrigger value="all">All ({counts.all})</TabsTrigger>
             <TabsTrigger value="live">Live ({counts.live})</TabsTrigger>
@@ -194,106 +234,176 @@ export function MatchList({ teamId }: { teamId: string }) {
           ) : null}
         </Card>
       ) : (
-        <div className="space-y-3">
-          {filteredMatches.map((match) => (
-            <Card
-              key={match.id}
-              className={cn(
-                'transition-shadow hover:shadow-sm',
-                match.status === 'live' && 'border-l-4 border-l-primary',
-              )}
-            >
-              <CardContent className="p-5">
-                <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-                  <div className="min-w-0 space-y-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge
-                        variant="outline"
-                        className={cn(
-                          'font-mono text-[10px] font-semibold uppercase',
-                          STATUS_BADGE_CLASSES[match.status],
-                        )}
-                      >
-                        {match.status === 'live' ? '● LIVE' : match.status}
-                      </Badge>
-                      <Badge variant="secondary" className="font-mono text-[10px]">
-                        {match.oversLimit} Overs ·{' '}
-                        {match.matchType === 'external' ? 'External' : 'Intra-Squad'}
-                      </Badge>
-                    </div>
+        (() => {
+          const totalPages = Math.max(1, Math.ceil(filteredMatches.length / MATCHES_PER_PAGE));
+          const safePage = Math.min(currentPage, totalPages);
+          const startIndex = (safePage - 1) * MATCHES_PER_PAGE;
+          const paginatedMatches = filteredMatches.slice(startIndex, startIndex + MATCHES_PER_PAGE);
+          const rangeStart = startIndex + 1;
+          const rangeEnd = startIndex + paginatedMatches.length;
+          const pageTokens = buildPageTokens(safePage, totalPages);
 
-                    <h2 className="font-heading text-lg font-bold tracking-tight text-foreground">
-                      {match.title}
-                    </h2>
+          return (
+            <div className="space-y-4">
+              <div className="space-y-3">
+                {paginatedMatches.map((match) => (
+                  <Card
+                    key={match.id}
+                    className={cn(
+                      'transition-shadow hover:shadow-sm',
+                      match.status === 'live' && 'border-l-4 border-l-primary',
+                    )}
+                  >
+                    <CardContent className="p-5">
+                      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+                        <div className="min-w-0 space-y-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Badge
+                              variant="outline"
+                              className={cn(
+                                'font-mono text-[10px] font-semibold uppercase',
+                                STATUS_BADGE_CLASSES[match.status],
+                              )}
+                            >
+                              {match.status === 'live' ? '● LIVE' : match.status}
+                            </Badge>
+                            <Badge variant="secondary" className="font-mono text-[10px]">
+                              {match.oversLimit} Overs ·{' '}
+                              {match.matchType === 'external' ? 'External' : 'Intra-Squad'}
+                            </Badge>
+                          </div>
 
-                    <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                      <span className="inline-flex items-center gap-1">
-                        <Calendar className="h-3.5 w-3.5" />
-                        {match.matchDate}
-                      </span>
-                      <span>·</span>
-                      <span className="font-mono">{match.squadCount} players</span>
-                    </div>
+                          <h2 className="font-heading text-lg font-bold tracking-tight text-foreground">
+                            {match.title}
+                          </h2>
 
-                    {match.innings.length > 0 ? (
-                      <div className="flex flex-wrap gap-2 rounded-lg border border-border/70 bg-background px-3 py-2 font-mono text-xs tabular-nums">
-                        {match.innings.map((inn) => (
-                          <span key={inn.id} className="font-semibold text-foreground">
-                            Inn {inn.inningsNumber}: {inn.totalRuns}/{inn.totalWickets} (
-                            {formatOvers(inn.legalBalls)} ov)
-                          </span>
-                        ))}
+                          <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                            <span className="inline-flex items-center gap-1">
+                              <Calendar className="h-3.5 w-3.5" />
+                              {match.matchDate}
+                            </span>
+                            <span>·</span>
+                            <span className="font-mono">{match.squadCount} players</span>
+                          </div>
+
+                          {match.innings.length > 0 ? (
+                            <div className="flex flex-wrap gap-2 rounded-lg border border-border/70 bg-background px-3 py-2 font-mono text-xs tabular-nums">
+                              {match.innings.map((inn) => (
+                                <span key={inn.id} className="font-semibold text-foreground">
+                                  Inn {inn.inningsNumber}: {inn.totalRuns}/{inn.totalWickets} (
+                                  {formatOvers(inn.legalBalls)} ov)
+                                </span>
+                              ))}
+                            </div>
+                          ) : null}
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
+                          {canScore && match.status === 'live' ? (
+                            <Link
+                              href={`/teams/${teamId}/matches/${match.id}/score`}
+                              className={buttonVariants({ size: 'sm', className: 'gap-1.5' })}
+                            >
+                              <Activity className="h-3.5 w-3.5" />
+                              <span>Score Live</span>
+                            </Link>
+                          ) : null}
+
+                          {isCoach && match.status === 'scheduled' ? (
+                            <Button
+                              size="sm"
+                              disabled={updateStatus.isPending}
+                              onClick={() => openStartDialog(match)}
+                              className="gap-1.5"
+                            >
+                              <Play className="h-3.5 w-3.5" />
+                              <span>Start Match</span>
+                            </Button>
+                          ) : null}
+
+                          <Link
+                            href={`/teams/${teamId}/matches/${match.id}`}
+                            className={buttonVariants({ size: 'sm', variant: 'outline' })}
+                          >
+                            {match.status === 'completed' ? 'View Scorecard' : 'View Scoreboard'}
+                          </Link>
+
+                          {isCoach && match.status === 'live' ? (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="text-muted-foreground hover:text-destructive"
+                              disabled={updateStatus.isPending}
+                              onClick={() => void handleStatusChange(match.id, 'completed')}
+                            >
+                              End Match
+                            </Button>
+                          ) : null}
+                        </div>
                       </div>
-                    ) : null}
-                  </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
 
-                  <div className="flex flex-wrap items-center gap-2 shrink-0">
-                    {canScore && match.status === 'live' ? (
-                      <Link
-                        href={`/teams/${teamId}/matches/${match.id}/score`}
-                        className={buttonVariants({ size: 'sm', className: 'gap-1.5' })}
-                      >
-                        <Activity className="h-3.5 w-3.5" />
-                        <span>Score Live</span>
-                      </Link>
-                    ) : null}
+              {totalPages > 1 ? (
+                <div className="flex flex-col items-center justify-between gap-3 border-t border-border pt-4 sm:flex-row">
+                  <p className="font-mono text-xs text-muted-foreground">
+                    Showing {rangeStart}–{rangeEnd} of {filteredMatches.length} matches
+                  </p>
+                  <Pagination className="mx-0 w-auto">
+                    <PaginationContent>
+                      <PaginationItem>
+                        <PaginationPrevious
+                          href="#"
+                          aria-disabled={safePage <= 1}
+                          className={safePage <= 1 ? 'pointer-events-none opacity-45' : ''}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            if (safePage > 1) setCurrentPage(safePage - 1);
+                          }}
+                        />
+                      </PaginationItem>
 
-                    {isCoach && match.status === 'scheduled' ? (
-                      <Button
-                        size="sm"
-                        disabled={updateStatus.isPending}
-                        onClick={() => openStartDialog(match)}
-                        className="gap-1.5"
-                      >
-                        <Play className="h-3.5 w-3.5" />
-                        <span>Start Match</span>
-                      </Button>
-                    ) : null}
+                      {pageTokens.map((token) =>
+                        typeof token === 'number' ? (
+                          <PaginationItem key={token}>
+                            <PaginationLink
+                              href="#"
+                              isActive={token === safePage}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                setCurrentPage(token);
+                              }}
+                            >
+                              {token}
+                            </PaginationLink>
+                          </PaginationItem>
+                        ) : (
+                          <PaginationItem key={token}>
+                            <PaginationEllipsis />
+                          </PaginationItem>
+                        ),
+                      )}
 
-                    <Link
-                      href={`/teams/${teamId}/matches/${match.id}`}
-                      className={buttonVariants({ size: 'sm', variant: 'outline' })}
-                    >
-                      {match.status === 'completed' ? 'View Scorecard' : 'View Scoreboard'}
-                    </Link>
-
-                    {isCoach && match.status === 'live' ? (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="text-muted-foreground hover:text-destructive"
-                        disabled={updateStatus.isPending}
-                        onClick={() => void handleStatusChange(match.id, 'completed')}
-                      >
-                        End Match
-                      </Button>
-                    ) : null}
-                  </div>
+                      <PaginationItem>
+                        <PaginationNext
+                          href="#"
+                          aria-disabled={safePage >= totalPages}
+                          className={safePage >= totalPages ? 'pointer-events-none opacity-45' : ''}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            if (safePage < totalPages) setCurrentPage(safePage + 1);
+                          }}
+                        />
+                      </PaginationItem>
+                    </PaginationContent>
+                  </Pagination>
                 </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+              ) : null}
+            </div>
+          );
+        })()
       )}
 
       <Dialog

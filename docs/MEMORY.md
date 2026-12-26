@@ -135,3 +135,16 @@
 ### Additional Conventions & Gotchas
 - **`@base-ui/react/select` `SelectValue` Label Formatting:** Base UI's `SelectValue` renders the raw `value` (e.g. UUID) unless given a `children` formatter function `(value) => ...`; use non-empty sentinel values like `'all'` instead of `''` for "All" options.
 - **Next Up:** Merged `feat/ui-polish-crimson-seam` into `main`; proceed to Slice `006` (`FEAT-06` — Post-Match Coaching Notes & Player Feedback).
+
+---
+
+## 2026-12-26 — Matches List Pagination & Local DB Cleanup
+
+### Completed
+- **Matches List Pagination (`src/components/ui/pagination.tsx`, `src/components/matches/match-list.tsx`):**
+  - Added the `shadcn/ui` (`base-nova`) `Pagination` primitive (`src/components/ui/pagination.tsx`, removing redundant `role="navigation"` on `<nav>` for Biome a11y).
+  - Paginated filtered matches on `/teams/[teamId]/matches` at 6 matches per page (`MATCHES_PER_PAGE = 6`), resetting to page 1 on search/status filter changes and rendering `Showing X–Y of Z matches` with Previous/Next and ellipsis controls.
+  - Verified `pnpm typecheck`, `pnpm test` (29/29 across 5 suites), and `pnpm build` (19/19 routes).
+- **Local Postgres Cleanup:**
+  - Cleaned local `"user"` and `player_profiles` tables to retain only `Nikhil Harmalkar` and `DJ` while preserving historical `match_squads` via `placeholder_name`.
+- **Next Up:** Proceed to Slice `006` (`FEAT-06` — Post-Match Coaching Notes & Player Feedback).
