@@ -30,7 +30,7 @@ Authenticated users can open a dedicated, sectioned `/settings` page from the si
 | `TASK-01` | Schema & Migration | Add `playingRole`, Styles & `emailNotificationsEnabled` to `auth.ts` and `teams.ts` + Migration | `COMPLETED` |
 | `TASK-02` | Contracts & Upload | Settings Zod Schemas & Allow Authenticated Avatar Upload Signature | `COMPLETED` |
 | `TASK-03` | Service & API | `settings.service.ts` + `GET`/`PATCH /api/v1/settings/profile` | `COMPLETED` |
-| `TASK-04` | Client State | `api-client.ts` Helpers & `use-settings.ts` React Query Hooks | `TO_DO` |
+| `TASK-04` | Client State | `api-client.ts` Helpers & `use-settings.ts` React Query Hooks | `COMPLETED` |
 | `TASK-05` | UI Views | Sectioned `/settings` Page & Sidebar Link + Roster/Scorer Role Integration | `TO_DO` |
 | `TASK-06` | Verification | Unit Tests (`tests/settings-profile.test.ts`), `typecheck`, `lint`, `build` | `TO_DO` |
 
@@ -71,7 +71,7 @@ Authenticated users can open a dedicated, sectioned `/settings` page from the si
   - `src/hooks/use-settings.ts`
 - **Goal:** Add `fetchProfileSettings` / `updateProfileSettings` in `api-client.ts` and `useProfileSettings` / `useUpdateProfileSettings` hooks.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-05` [UI Views]: Sectioned `/settings` Page, Sidebar Link & Role Integration
 - **Spec Ref:** [`docs/api/settings.md`](../api/settings.md), [`docs/BRAND_DESIGN.md`](../BRAND_DESIGN.md)

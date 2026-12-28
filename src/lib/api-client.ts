@@ -24,6 +24,8 @@ import type {
   UndoDeliveryResultDto,
   UpdateLastDeliveryInput,
 } from '@/lib/validators/scoring';
+import type { ProfileSettingsDto, UpdateProfileSettingsInput } from '@/lib/validators/settings';
+import type { CloudinarySignatureDto } from '@/lib/validators/teams';
 
 export class ApiClientError extends Error {
   readonly code: ApiErrorCode;
@@ -174,4 +176,26 @@ export function fetchAnalyticsTrends(
     `/api/v1/teams/${teamId}/analytics/trends${qs ? `?${qs}` : ''}`,
     { cache: 'no-store' },
   );
+}
+
+export function fetchProfileSettings(): Promise<ProfileSettingsDto> {
+  return apiFetch<ProfileSettingsDto>('/api/v1/settings/profile', {
+    cache: 'no-store',
+  });
+}
+
+export function updateProfileSettings(
+  input: UpdateProfileSettingsInput,
+): Promise<ProfileSettingsDto> {
+  return apiFetch<ProfileSettingsDto>('/api/v1/settings/profile', {
+    method: 'PATCH',
+    body: JSON.stringify(input),
+  });
+}
+
+export function fetchAvatarUploadSignature(): Promise<CloudinarySignatureDto> {
+  return apiFetch<CloudinarySignatureDto>('/api/v1/uploads/logo-signature', {
+    method: 'POST',
+    body: JSON.stringify({ purpose: 'avatar' }),
+  });
 }
