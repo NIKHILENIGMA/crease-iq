@@ -9,7 +9,7 @@ import {
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
-import { organization, user } from './auth';
+import { organization, playingRoleEnum, user } from './auth';
 
 export const teamInviteLinks = pgTable(
   'team_invite_links',
@@ -42,6 +42,7 @@ export const playerProfiles = pgTable(
     userId: text('user_id').references(() => user.id, { onDelete: 'set null' }),
     displayName: text('display_name').notNull(),
     jerseyNumber: integer('jersey_number'),
+    playingRole: playingRoleEnum('playing_role'),
     battingStyle: text('batting_style'),
     bowlingStyle: text('bowling_style'),
     isActive: boolean('is_active').notNull().default(true),

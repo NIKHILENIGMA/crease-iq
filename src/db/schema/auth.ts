@@ -2,12 +2,23 @@ import { boolean, index, pgEnum, pgTable, text, timestamp, uniqueIndex } from 'd
 
 export const teamRoleEnum = pgEnum('team_role', ['coach', 'scorer', 'player']);
 
+export const playingRoleEnum = pgEnum('playing_role', [
+  'batsman',
+  'bowler',
+  'all_rounder',
+  'wicketkeeper',
+]);
+
 export const user = pgTable('user', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
   email: text('email').notNull().unique(),
   emailVerified: boolean('email_verified').notNull().default(false),
   image: text('image'),
+  playingRole: playingRoleEnum('playing_role'),
+  battingStyle: text('batting_style'),
+  bowlingStyle: text('bowling_style'),
+  emailNotificationsEnabled: boolean('email_notifications_enabled').notNull().default(true),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });

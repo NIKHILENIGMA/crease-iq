@@ -14,6 +14,27 @@ export const auth = betterAuth({
     provider: 'pg',
     schema,
   }),
+  user: {
+    additionalFields: {
+      playingRole: {
+        type: 'string',
+        required: false,
+      },
+      battingStyle: {
+        type: 'string',
+        required: false,
+      },
+      bowlingStyle: {
+        type: 'string',
+        required: false,
+      },
+      emailNotificationsEnabled: {
+        type: 'boolean',
+        required: false,
+        defaultValue: true,
+      },
+    },
+  },
   emailAndPassword: {
     enabled: true,
     async sendResetPassword({ user, url }) {
