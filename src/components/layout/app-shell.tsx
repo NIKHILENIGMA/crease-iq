@@ -10,13 +10,14 @@ import {
   LayoutGrid,
   LogOut,
   Menu,
+  Settings,
   Shield,
   Users,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useParams, usePathname, useRouter } from 'next/navigation';
 import { type ReactNode, useEffect, useState } from 'react';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -38,7 +39,7 @@ import { cn } from '@/lib/utils';
 const ACTIVE_TEAM_STORAGE_KEY = 'creaseiq.activeTeamId';
 
 interface NavItem {
-  key: 'teams' | 'roster' | 'matches' | 'scorer' | 'analytics';
+  key: 'teams' | 'roster' | 'matches' | 'scorer' | 'analytics' | 'settings';
   label: string;
   href: string;
   disabled?: boolean;
@@ -148,6 +149,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       return pathname.includes('/matches') && !pathname.endsWith('/score');
     }
     if (key === 'roster') return pathname.includes('/roster');
+    if (key === 'settings') return pathname === '/settings';
     return pathname === '/teams';
   };
 
@@ -290,6 +292,21 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
               />
               <span>All Teams</span>
             </Link>
+            <Link
+              href="/settings"
+              onClick={onNavigate}
+              className={cn(
+                'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                isNavActive('settings')
+                  ? 'border-l-2 border-primary bg-accent text-accent-foreground'
+                  : 'text-muted-foreground hover:bg-secondary hover:text-foreground',
+              )}
+            >
+              <Settings
+                className={cn('h-4 w-4 shrink-0', isNavActive('settings') && 'text-primary')}
+              />
+              <span>Settings</span>
+            </Link>
           </div>
 
           <div className="space-y-1">
@@ -345,8 +362,15 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
         {session?.user ? (
           <div className="flex items-center justify-between gap-2 rounded-lg px-2 py-1.5">
-            <div className="flex min-w-0 items-center gap-2.5">
+            <Link
+              href="/settings"
+              onClick={onNavigate}
+              className="flex min-w-0 flex-1 items-center gap-2.5 rounded-md transition-colors hover:opacity-85"
+            >
               <Avatar className="h-8 w-8 border border-border">
+                {session.user.image ? (
+                  <AvatarImage src={session.user.image} alt={session.user.name} />
+                ) : null}
                 <AvatarFallback className="bg-accent font-heading text-xs font-semibold text-accent-foreground">
                   {getInitials(session.user.name)}
                 </AvatarFallback>
@@ -362,7 +386,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                   {activeTeam?.role ?? 'member'}
                 </Badge>
               </div>
-            </div>
+            </Link>
             <Button
               variant="ghost"
               size="icon"

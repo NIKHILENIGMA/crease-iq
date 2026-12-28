@@ -31,7 +31,7 @@ Authenticated users can open a dedicated, sectioned `/settings` page from the si
 | `TASK-02` | Contracts & Upload | Settings Zod Schemas & Allow Authenticated Avatar Upload Signature | `COMPLETED` |
 | `TASK-03` | Service & API | `settings.service.ts` + `GET`/`PATCH /api/v1/settings/profile` | `COMPLETED` |
 | `TASK-04` | Client State | `api-client.ts` Helpers & `use-settings.ts` React Query Hooks | `COMPLETED` |
-| `TASK-05` | UI Views | Sectioned `/settings` Page & Sidebar Link + Roster/Scorer Role Integration | `TO_DO` |
+| `TASK-05` | UI Views | Sectioned `/settings` Page & Sidebar Link + Roster/Scorer Role Integration | `COMPLETED` |
 | `TASK-06` | Verification | Unit Tests (`tests/settings-profile.test.ts`), `typecheck`, `lint`, `build` | `TO_DO` |
 
 ---
@@ -81,7 +81,7 @@ Authenticated users can open a dedicated, sectioned `/settings` page from the si
   - `src/components/layout/app-shell.tsx`
 - **Goal:** Build sectioned `/settings` (`General`, `Cricket Profile`, `Notifications`, `Security` with `authClient.changePassword`) and link from the sidebar user card.
 - **Verification Command:** `pnpm typecheck && pnpm lint && pnpm build`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-06` [Verification]: Settings Unit Tests & Full Suite Check
 - **Spec Ref:** [`docs/rules/testing-integrity.md`](../rules/testing-integrity.md)
