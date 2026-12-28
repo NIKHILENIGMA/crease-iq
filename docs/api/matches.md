@@ -27,7 +27,14 @@
 
 ### `PATCH /api/v1/matches/:matchId/status`
 - **Role:** `coach`
-- **Request:** `{ "status": "live" | "completed" | "abandoned" }`
+- **Request:** `{ "status": "live" | "completed" | "abandoned", "firstBattingSide"?: "home" | "away" | "squad_a" | "squad_b" }`
+
+### `DELETE /api/v1/matches/:matchId` (`FEAT-07`)
+- **Role:** `coach`
+- **Behavior:** Soft-deletes the match by setting `matches.deleted_at = NOW()`.
+- **Guard:** Returns `422` (`CONFLICT`) if `match.status === 'live'` (must be ended or abandoned first).
+- **Side Effect:** Soft-deleted matches (`deleted_at IS NOT NULL`) are excluded from `GET /teams/:teamId/matches`, `/live`, `/scorecard`, `/scorer-state`, and `/analytics/*`.
+- **Response (`200`):** `{ "data": { "id": "uuid", "deletedAt": "ISO8601" } }`
 
 ### `GET /api/v1/matches/:matchId/live`
 - **Role:** `coach`, `scorer`, `player`

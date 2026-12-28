@@ -35,3 +35,13 @@
 | `FEAT-04` | [`matches.md`](./matches.md) | `GET` | `/api/v1/matches/:matchId/scorecard` | `coach`, `scorer`, `player` | Match scorecard (privacy-filtered for `player` role) |
 | `FEAT-05` | [`analytics.md`](./analytics.md) | `GET` | `/api/v1/teams/:teamId/analytics/overview` | `coach`, `player` | Batting, bowling, fielding & phase breakdowns (role-filtered) |
 | `FEAT-05` | [`analytics.md`](./analytics.md) | `GET` | `/api/v1/teams/:teamId/analytics/trends` | `coach`, `player` | Last-*N*-matches player form & match run-rate worm data |
+| `FEAT-06` | [`settings.md`](./settings.md) | `GET` | `/api/v1/settings/profile` | Authenticated User | Fetch caller's profile, global cricket role/styles & notification settings |
+| `FEAT-06` | [`settings.md`](./settings.md) | `PATCH` | `/api/v1/settings/profile` | Authenticated User | Update name, avatar URL, global cricket role/styles & email notification toggle |
+| `FEAT-07` | [`teams.md`](./teams.md) | `DELETE` | `/api/v1/teams/:teamId/members/:memberId` | `coach` | Kick a player/scorer from team roster while preserving historical match stats |
+| `FEAT-07` | [`matches.md`](./matches.md) | `DELETE` | `/api/v1/matches/:matchId` | `coach` | Soft-delete a `scheduled`, `completed`, or `abandoned` match (`deletedAt`) |
+| `FEAT-08` | [`teams.md`](./teams.md) | `GET` | `/api/v1/teams/:teamId/events` | `coach`, `scorer`, `player` | List upcoming and past team events |
+| `FEAT-08` | [`teams.md`](./teams.md) | `POST` | `/api/v1/teams/:teamId/events` | `coach` | Create a team event (`title`, `venue`, `eventAt`) |
+| `FEAT-08` | [`teams.md`](./teams.md) | `PATCH` | `/api/v1/teams/:teamId/events/:eventId` | `coach` | Edit a team event |
+| `FEAT-08` | [`teams.md`](./teams.md) | `DELETE` | `/api/v1/teams/:teamId/events/:eventId` | `coach` | Delete a team event |
+| `FEAT-09` | [`teams.md`](./teams.md) | `GET` | `/api/v1/teams/:teamId/emails` | `coach` | List per-team sent email history (`team_email_logs`) |
+| `FEAT-09` | [`teams.md`](./teams.md) | `POST` | `/api/v1/teams/:teamId/emails` | `coach` | Send one-way (`no-reply`) Resend email to selected/all team players |
