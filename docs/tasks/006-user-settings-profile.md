@@ -2,8 +2,9 @@
 
 - **Feature ID:** `FEAT-06`
 - **Phase / Priority:** `Phase 1.5: Pre-Launch Polish / P0`
-- **Status:** `In Progress`
+- **Status:** `Completed`
 - **Started:** `2026-12-29`
+- **Completed:** `2026-12-29`
 - **Derived From:** [`docs/PRD.md`](../PRD.md), [`docs/SCHEMA_MODEL.md`](../SCHEMA_MODEL.md)
 
 ---
@@ -32,7 +33,7 @@ Authenticated users can open a dedicated, sectioned `/settings` page from the si
 | `TASK-03` | Service & API | `settings.service.ts` + `GET`/`PATCH /api/v1/settings/profile` | `COMPLETED` |
 | `TASK-04` | Client State | `api-client.ts` Helpers & `use-settings.ts` React Query Hooks | `COMPLETED` |
 | `TASK-05` | UI Views | Sectioned `/settings` Page & Sidebar Link + Roster/Scorer Role Integration | `COMPLETED` |
-| `TASK-06` | Verification | Unit Tests (`tests/settings-profile.test.ts`), `typecheck`, `lint`, `build` | `TO_DO` |
+| `TASK-06` | Verification | Unit Tests (`tests/settings-profile.test.ts`), `typecheck`, `lint`, `build` | `COMPLETED` |
 
 ---
 
@@ -89,4 +90,11 @@ Authenticated users can open a dedicated, sectioned `/settings` page from the si
   - `tests/settings-profile.test.ts`
 - **Goal:** Verify profile validation, global role sync to `player_profiles`, and default `emailNotificationsEnabled = true`.
 - **Verification Command:** `pnpm typecheck && pnpm lint && pnpm test && pnpm build`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
+
+---
+
+## 6. Where We Ended & Continuity Notes
+- **Implemented:** `playing_role` enum, `user` profile/notification columns, migration `0004_add_user_settings_and_role.sql`, avatar upload signature (`creaseiq/avatars`), `GET`/`PATCH /api/v1/settings/profile`, `useProfileSettings` / `useUpdateProfileSettings`, sectioned `/settings` UI (General, Cricket Profile, Notifications, Security), sidebar link, and 7 unit tests in `tests/settings-profile.test.ts`.
+- **Pending Environment Action:** Run `pnpm db:migrate` against your target Postgres database to apply `0004_add_user_settings_and_role.sql`.
+- **Next Slice:** `007` (`FEAT-07` — Coach Roster Removal & Match Soft-Delete).
