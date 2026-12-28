@@ -148,3 +148,21 @@
 - **Local Postgres Cleanup:**
   - Cleaned local `"user"` and `player_profiles` tables to retain only `Nikhil Harmalkar` and `DJ` while preserving historical `match_squads` via `placeholder_name`.
 - **Next Up:** Proceed to Slice `006` (`FEAT-06` — Post-Match Coaching Notes & Player Feedback).
+
+---
+
+## 2026-12-29 — Pre-Launch Specs & Slice `006` (`FEAT-06`)
+
+### Completed
+- **Pre-Launch Spec & Slice Planning (`8b256e0`):**
+  - Replaced `FEAT-06`/`FEAT-07` backlog items with 4 pre-launch P0 features (`FEAT-06` User Settings & Global Cricket Profile, `FEAT-07` Coach Roster Removal & Match Soft-Delete, `FEAT-08` Team Events Schedule Board, `FEAT-09` Coach-to-Player Email Messaging) across `docs/PRD.md`, `docs/SCHEMA_MODEL.md`, `docs/api/` (`README.md`, `settings.md`, `teams.md`, `matches.md`), and `docs/tasks/` (`006`–`009`).
+- **Slice `006` (`FEAT-06` — User Settings & Global Cricket Profile on `feat/user-settings-profile`):**
+  - Added `playing_role` enum (`batsman`, `bowler`, `all_rounder`, `wicketkeeper`), `playingRole`, `battingStyle`, `bowlingStyle`, and `emailNotificationsEnabled` (`default: true`) on `user`, `playingRole` on `player_profiles`, Better Auth `additionalFields`, and migration `0004_add_user_settings_and_role.sql` (`ddd26ac`).
+  - Added Zod contracts in `src/lib/validators/settings.ts` and authenticated avatar upload signatures (`folder: 'creaseiq/avatars'`) in `src/app/api/v1/uploads/logo-signature/route.ts` (`01d6cae`).
+  - Implemented `getUserProfileSettings` and transactional `updateUserProfileSettings` (syncing `name`, `playingRole`, `battingStyle`, `bowlingStyle` across all `player_profiles` owned by `userId`) in `src/lib/services/settings.service.ts` + `GET`/`PATCH /api/v1/settings/profile` (`ea327fd`).
+  - Added typed client helpers in `src/lib/api-client.ts`, React Query hooks in `src/hooks/use-settings.ts` (`79ac55f`), and the sectioned `/settings` UI (`General`, `Cricket Profile`, `Notifications`, `Security` via `authClient.changePassword`) + sidebar link in `src/components/settings/settings-shell.tsx`, `src/app/(dashboard)/settings/page.tsx`, and `src/components/layout/app-shell.tsx` (`ce40b6d`).
+  - Added 7 Vitest unit tests in `tests/settings-profile.test.ts` and verified `pnpm typecheck`, `pnpm test` (`36/36` passing across 6 suites), and `pnpm build` (`21/21` routes) (`ada8caa`).
+
+### Additional Conventions & Gotchas
+- **PowerShell `(dashboard)` Path Quoting:** Route group parentheses like `src/app/(dashboard)/settings/page.tsx` must be single-quoted in Windows PowerShell commands (`'src/app/(dashboard)/...'`) so PowerShell doesn't parse `(dashboard)` as a subexpression.
+- **Next Up:** Run `pnpm db:migrate` locally, test `/settings`, then proceed to Slice `007` (`FEAT-07` — Coach Roster Removal & Match Soft-Delete).
