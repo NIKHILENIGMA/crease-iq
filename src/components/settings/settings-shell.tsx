@@ -89,6 +89,14 @@ export function SettingsShell() {
     setEmailNotifications(profile.emailNotificationsEnabled);
   }, [profile]);
 
+  useEffect(() => {
+    if (!profileFeedback) return;
+    const timer = window.setTimeout(() => {
+      setProfileFeedback(null);
+    }, 5500);
+    return () => window.clearTimeout(timer);
+  }, [profileFeedback]);
+
   const handleAvatarUpload = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
