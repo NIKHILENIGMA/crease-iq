@@ -199,3 +199,21 @@ export function fetchAvatarUploadSignature(): Promise<CloudinarySignatureDto> {
     body: JSON.stringify({ purpose: 'avatar' }),
   });
 }
+
+export function kickTeamMemberRequest(
+  teamId: string,
+  memberId: string,
+): Promise<{ memberId: string; userId: string; removed: true }> {
+  return apiFetch<{ memberId: string; userId: string; removed: true }>(
+    `/api/v1/teams/${teamId}/members/${memberId}`,
+    { method: 'DELETE' },
+  );
+}
+
+export function softDeleteMatchRequest(
+  matchId: string,
+): Promise<{ id: string; deletedAt: string }> {
+  return apiFetch<{ id: string; deletedAt: string }>(`/api/v1/matches/${matchId}`, {
+    method: 'DELETE',
+  });
+}

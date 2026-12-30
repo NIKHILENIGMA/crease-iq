@@ -31,7 +31,7 @@ Two Coach-only lifecycle controls that keep teams and match schedules clean with
 | `TASK-02` | Services (Roster) | `kickTeamMember` + Re-Activate Existing `player_profile` on Invite Accept | `COMPLETED` |
 | `TASK-03` | Services (Matches) | `softDeleteMatch` + Exclude `deletedAt IS NOT NULL` Across Match/Scorer/Analytics Queries | `COMPLETED` |
 | `TASK-04` | API Routes | `DELETE /api/v1/teams/:teamId/members/:memberId` & `DELETE /api/v1/matches/:matchId` | `COMPLETED` |
-| `TASK-05` | UI Views | Kick Action + Confirmation Dialog in `roster-manager.tsx` & Delete Match in `match-list.tsx` | `TO_DO` |
+| `TASK-05` | UI Views | Kick Action + Confirmation Dialog in `roster-manager.tsx` & Delete Match in `match-list.tsx` | `COMPLETED` |
 | `TASK-06` | Verification | Unit Tests (`tests/admin-controls.test.ts`), `typecheck`, `lint`, `build` | `TO_DO` |
 
 ---
@@ -79,7 +79,7 @@ Two Coach-only lifecycle controls that keep teams and match schedules clean with
   - `src/components/matches/match-list.tsx`
 - **Goal:** Add `kickMember` and `deleteMatch` client helpers + hooks, Coach-only Kick button (hidden on self) with confirmation dialog in `roster-manager.tsx`, and Coach-only Delete Match button (disabled/hidden for `live` matches) in `match-list.tsx`.
 - **Verification Command:** `pnpm typecheck && pnpm lint && pnpm build`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-06` [Verification]: Admin Controls Unit Tests & Full Suite Check
 - **Spec Ref:** [`docs/rules/testing-integrity.md`](../rules/testing-integrity.md)

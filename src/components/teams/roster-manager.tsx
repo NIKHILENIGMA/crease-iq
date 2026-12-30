@@ -1,11 +1,20 @@
 'use client';
 
-import { Check, Copy, Link2, RefreshCw, Search, Shield } from 'lucide-react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Check, Copy, Link2, RefreshCw, Search, Shield, UserMinus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
@@ -15,7 +24,8 @@ import {
   useTeamRosterQuery,
   useUpdateMemberRoleMutation,
 } from '@/hooks/use-teams';
-import { ApiClientError } from '@/lib/api-client';
+import { ApiClientError, kickTeamMemberRequest } from '@/lib/api-client';
+import { useSession } from '@/lib/auth-client';
 import type { PlayerProfileDto, TeamMemberDto, TeamRole } from '@/lib/validators/teams';
 
 type SpecialtyFilter = 'all' | 'batsman' | 'bowler' | 'all-rounder' | 'scorer';
@@ -37,10 +47,19 @@ function getInitials(name: string): string {
 }
 
 export function RosterManager({ teamId }: { teamId: string }) {
+  const { data: session } = useSession();
+  const queryClient = useQueryClient();
   const { data, isLoading, isError, error, refetch } = useTeamRosterQuery(teamId);
   const createInvite = useCreateInviteMutation(teamId);
   const updateRole = useUpdateMemberRoleMutation(teamId);
+  const kickMutation = useMutation({
+    mutationFn: (memberId: string) => kickTeamMemberRequest(teamId, memberId),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['teams', teamId, 'roster'] });
+    },
+  });
 
+  const [kickTarget, setKickTarget] = useState<{ memberId: string; name: string } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [inviteUrl, setInviteUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -298,6 +317,22 @@ export function RosterManager({ teamId }: { teamId: string }) {
                         {member.role}
                       </Badge>
                     ) : null}
+
+                    {isCoach && member && member.userId !== session?.user?.id ? (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                        aria-label={`Remove ${player.displayName} from squad`}
+                        disabled={kickMutation.isPending}
+                        onClick={() =>
+                          setKickTarget({ memberId: member.memberId, name: player.displayName })
+                        }
+                      >
+                        <UserMinus className="h-4 w-4" />
+                      </Button>
+                    ) : null}
                   </div>
                 </div>
               );
@@ -305,6 +340,45 @@ export function RosterManager({ teamId }: { teamId: string }) {
           </div>
         )}
       </Card>
+
+      <Dialog open={kickTarget !== null} onOpenChange={(open) => !open && setKickTarget(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Remove {kickTarget?.name} from squad?</DialogTitle>
+            <DialogDescription>
+              This immediately revokes their team access. Their past match scorecard stats remain
+              preserved, and they can rejoin later using a team invite link.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setKickTarget(null)}>
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={kickMutation.isPending}
+              onClick={async () => {
+                if (!kickTarget) return;
+                setActionError(null);
+                try {
+                  await kickMutation.mutateAsync(kickTarget.memberId);
+                  setKickTarget(null);
+                } catch (err) {
+                  setActionError(
+                    err instanceof ApiClientError || err instanceof Error
+                      ? err.message
+                      : 'Failed to remove player',
+                  );
+                  setKickTarget(null);
+                }
+              }}
+            >
+              {kickMutation.isPending ? 'Removing...' : 'Remove Player'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
-import { Activity, Calendar, Play, Search } from 'lucide-react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Activity, Calendar, Play, Search, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { CreateMatchWizardDialog } from '@/components/matches/create-match-wizard-dialog';
@@ -37,7 +38,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useTeamMatches, useUpdateMatchStatus } from '@/hooks/use-matches';
 import { useTeamRosterQuery } from '@/hooks/use-teams';
-import { ApiClientError } from '@/lib/api-client';
+import { ApiClientError, softDeleteMatchRequest } from '@/lib/api-client';
 import { cn } from '@/lib/utils';
 import type { InningsSide, MatchStatus, MatchSummaryDto } from '@/lib/validators/matches';
 
@@ -78,9 +79,20 @@ function formatOvers(legalBalls: number): string {
 }
 
 export function MatchList({ teamId }: { teamId: string }) {
+  const queryClient = useQueryClient();
   const { data: matches, isLoading, isError, error, refetch } = useTeamMatches(teamId);
   const { data: roster } = useTeamRosterQuery(teamId);
   const updateStatus = useUpdateMatchStatus(teamId);
+  const deleteMatchMutation = useMutation({
+    mutationFn: (matchId: string) => softDeleteMatchRequest(matchId),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['teams', teamId, 'matches'] }),
+        queryClient.invalidateQueries({ queryKey: ['teams', teamId, 'analytics'] }),
+      ]);
+    },
+  });
+  const [deleteTarget, setDeleteTarget] = useState<MatchSummaryDto | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
@@ -339,6 +351,20 @@ export function MatchList({ teamId }: { teamId: string }) {
                               End Match
                             </Button>
                           ) : null}
+
+                          {isCoach && match.status !== 'live' ? (
+                            <Button
+                              type="button"
+                              size="icon"
+                              variant="ghost"
+                              className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                              aria-label={`Delete ${match.title}`}
+                              disabled={deleteMatchMutation.isPending}
+                              onClick={() => setDeleteTarget(match)}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          ) : null}
                         </div>
                       </div>
                     </CardContent>
@@ -496,6 +522,45 @@ export function MatchList({ teamId }: { teamId: string }) {
               onClick={() => void handleConfirmStartMatch()}
             >
               {updateStatus.isPending ? 'Starting...' : 'Confirm & Start Match'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={deleteTarget !== null} onOpenChange={(open) => !open && setDeleteTarget(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete {deleteTarget?.title}?</DialogTitle>
+            <DialogDescription>
+              This removes the match from your team schedule, scoreboards, and analytics. Live
+              matches cannot be deleted.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setDeleteTarget(null)}>
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={deleteMatchMutation.isPending}
+              onClick={async () => {
+                if (!deleteTarget) return;
+                setActionError(null);
+                try {
+                  await deleteMatchMutation.mutateAsync(deleteTarget.id);
+                  setDeleteTarget(null);
+                } catch (err) {
+                  setActionError(
+                    err instanceof ApiClientError || err instanceof Error
+                      ? err.message
+                      : 'Failed to delete match',
+                  );
+                  setDeleteTarget(null);
+                }
+              }}
+            >
+              {deleteMatchMutation.isPending ? 'Deleting...' : 'Delete Match'}
             </Button>
           </DialogFooter>
         </DialogContent>
