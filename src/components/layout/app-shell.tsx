@@ -3,6 +3,7 @@
 import {
   Activity,
   BarChart3,
+  CalendarClock,
   CalendarDays,
   Check,
   ChevronsUpDown,
@@ -39,7 +40,7 @@ import { cn } from '@/lib/utils';
 const ACTIVE_TEAM_STORAGE_KEY = 'creaseiq.activeTeamId';
 
 interface NavItem {
-  key: 'teams' | 'roster' | 'matches' | 'scorer' | 'analytics' | 'settings';
+  key: 'teams' | 'roster' | 'events' | 'matches' | 'scorer' | 'analytics' | 'settings';
   label: string;
   href: string;
   disabled?: boolean;
@@ -97,6 +98,8 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
     if (pathname.includes('/analytics')) {
       router.push(`/teams/${teamId}/analytics`);
+    } else if (pathname.includes('/events')) {
+      router.push(`/teams/${teamId}/events`);
     } else if (pathname.includes('/roster')) {
       router.push(`/teams/${teamId}/roster`);
     } else if (pathname.includes('/matches/new')) {
@@ -113,6 +116,13 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       href: activeTeamId ? `/teams/${activeTeamId}/roster` : '/teams',
       disabled: !activeTeamId,
       icon: Users,
+    },
+    {
+      key: 'events',
+      label: 'Events',
+      href: activeTeamId ? `/teams/${activeTeamId}/events` : '/teams',
+      disabled: !activeTeamId,
+      icon: CalendarClock,
     },
     {
       key: 'matches',
@@ -148,6 +158,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
     if (key === 'matches') {
       return pathname.includes('/matches') && !pathname.endsWith('/score');
     }
+    if (key === 'events') return pathname.includes('/events');
     if (key === 'roster') return pathname.includes('/roster');
     if (key === 'settings') return pathname === '/settings';
     return pathname === '/teams';

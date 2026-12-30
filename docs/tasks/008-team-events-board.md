@@ -28,7 +28,7 @@ A dedicated **Events** tab in the left sidebar (`/teams/[teamId]/events`) where 
 | `TASK-01` | Schema & Contracts | `team_events` Table (`src/db/schema/teams.ts`) + Migration + Zod Schemas | `COMPLETED` |
 | `TASK-02` | Service & API | `events.service.ts` + `/api/v1/teams/:teamId/events` & `[eventId]` Routes | `COMPLETED` |
 | `TASK-03` | Client State | `api-client.ts` Helpers & `src/hooks/use-events.ts` | `COMPLETED` |
-| `TASK-04` | UI Views | `/teams/[teamId]/events` Page, Event Dialog & Sidebar **Events** Link | `TO_DO` |
+| `TASK-04` | UI Views | `/teams/[teamId]/events` Page, Event Dialog & Sidebar **Events** Link | `COMPLETED` |
 | `TASK-05` | Verification | Unit Tests (`tests/team-events.test.ts`), `typecheck`, `lint`, `build` | `TO_DO` |
 
 ---
@@ -69,7 +69,7 @@ A dedicated **Events** tab in the left sidebar (`/teams/[teamId]/events`) where 
   - `src/components/layout/app-shell.tsx`
 - **Goal:** Add **Events** link in `app-shell.tsx` sidebar, render Upcoming & Past event cards (`Title`, `Venue`, `Date & Time`), and Coach-only Create/Edit/Delete dialog.
 - **Verification Command:** `pnpm typecheck && pnpm lint && pnpm build`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-05` [Verification]: Events Unit Tests & Full Suite Check
 - **Spec Ref:** [`docs/rules/testing-integrity.md`](../rules/testing-integrity.md)
