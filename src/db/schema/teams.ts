@@ -75,3 +75,22 @@ export const playerClaimTokens = pgTable(
     index('player_claim_tokens_profile_id_idx').on(table.playerProfileId),
   ],
 );
+
+export const teamEvents = pgTable(
+  'team_events',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    teamId: text('team_id')
+      .notNull()
+      .references(() => organization.id, { onDelete: 'cascade' }),
+    title: text('title').notNull(),
+    venue: text('venue').notNull(),
+    eventAt: timestamp('event_at', { withTimezone: true }).notNull(),
+    createdBy: text('created_by')
+      .notNull()
+      .references(() => user.id, { onDelete: 'restrict' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('team_events_team_event_at_idx').on(table.teamId, table.eventAt)],
+);

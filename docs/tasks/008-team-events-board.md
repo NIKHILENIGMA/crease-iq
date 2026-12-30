@@ -4,7 +4,8 @@
 
 - **Feature ID:** `FEAT-10`
 - **Phase / Priority:** `Phase 1.5: Pre-Launch Polish / P0`
-- **Status:** `Planned`
+- **Status:** `In Progress`
+- **Started:** `2026-12-30`
 - **Derived From:** [`docs/PRD.md`](../PRD.md), [`docs/SCHEMA_MODEL.md`](../SCHEMA_MODEL.md)
 
 ---
@@ -24,7 +25,7 @@ A dedicated **Events** tab in the left sidebar (`/teams/[teamId]/events`) where 
 
 | Task | Layer | Title | Status |
 |---|---|---|---|
-| `TASK-01` | Schema & Contracts | `team_events` Table (`src/db/schema/teams.ts`) + Migration + Zod Schemas | `TO_DO` |
+| `TASK-01` | Schema & Contracts | `team_events` Table (`src/db/schema/teams.ts`) + Migration + Zod Schemas | `COMPLETED` |
 | `TASK-02` | Service & API | `events.service.ts` + `/api/v1/teams/:teamId/events` & `[eventId]` Routes | `TO_DO` |
 | `TASK-03` | Client State | `api-client.ts` Helpers & `src/hooks/use-events.ts` | `TO_DO` |
 | `TASK-04` | UI Views | `/teams/[teamId]/events` Page, Event Dialog & Sidebar **Events** Link | `TO_DO` |
@@ -39,7 +40,7 @@ A dedicated **Events** tab in the left sidebar (`/teams/[teamId]/events`) where 
   - `src/lib/validators/events.ts`
 - **Goal:** Add `teamEvents` Drizzle table (`id`, `teamId`, `title`, `venue`, `eventAt`, `createdBy`, `createdAt`, `updatedAt`), generate migration, and define `createEventSchema` / `updateEventSchema`.
 - **Verification Command:** `pnpm db:generate -- --name=add_team_events && pnpm typecheck`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-02` [Service & API]: Events Service & CRUD Route Handlers
 - **Spec Ref:** [`docs/api/teams.md`](../api/teams.md)
