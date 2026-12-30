@@ -30,7 +30,7 @@ Two Coach-only lifecycle controls that keep teams and match schedules clean with
 | `TASK-01` | Schema & Migration | Add `deletedAt` to `matches` (`src/db/schema/matches.ts`) + Migration | `COMPLETED` |
 | `TASK-02` | Services (Roster) | `kickTeamMember` + Re-Activate Existing `player_profile` on Invite Accept | `COMPLETED` |
 | `TASK-03` | Services (Matches) | `softDeleteMatch` + Exclude `deletedAt IS NOT NULL` Across Match/Scorer/Analytics Queries | `COMPLETED` |
-| `TASK-04` | API Routes | `DELETE /api/v1/teams/:teamId/members/:memberId` & `DELETE /api/v1/matches/:matchId` | `TO_DO` |
+| `TASK-04` | API Routes | `DELETE /api/v1/teams/:teamId/members/:memberId` & `DELETE /api/v1/matches/:matchId` | `COMPLETED` |
 | `TASK-05` | UI Views | Kick Action + Confirmation Dialog in `roster-manager.tsx` & Delete Match in `match-list.tsx` | `TO_DO` |
 | `TASK-06` | Verification | Unit Tests (`tests/admin-controls.test.ts`), `typecheck`, `lint`, `build` | `TO_DO` |
 
@@ -69,7 +69,7 @@ Two Coach-only lifecycle controls that keep teams and match schedules clean with
   - `src/app/api/v1/matches/[matchId]/route.ts`
 - **Goal:** Wire Coach-only `DELETE` route handlers with UUID validation, session checks, and standard `{ data }` / `{ error }` envelopes.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-05` [UI Views]: Roster Kick & Match Delete Confirmation Dialogs
 - **Spec Ref:** [`docs/BRAND_DESIGN.md`](../BRAND_DESIGN.md)
