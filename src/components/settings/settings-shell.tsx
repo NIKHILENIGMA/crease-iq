@@ -62,6 +62,9 @@ export function SettingsShell() {
   const [emailNotifications, setEmailNotifications] = useState(true);
 
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [savingSection, setSavingSection] = useState<
+    'avatar' | 'general' | 'cricket' | 'notifications' | null
+  >(null);
   const [profileFeedback, setProfileFeedback] = useState<{
     type: 'success' | 'error';
     message: string;
@@ -136,6 +139,7 @@ export function SettingsShell() {
   const handleSaveGeneral = async (e: React.FormEvent) => {
     e.preventDefault();
     setProfileFeedback(null);
+    setSavingSection('general');
     try {
       await updateMutation.mutateAsync({ name: name.trim() });
       setProfileFeedback({ type: 'success', message: 'General profile saved.' });
@@ -144,12 +148,15 @@ export function SettingsShell() {
         type: 'error',
         message: err instanceof Error ? err.message : 'Failed to update profile',
       });
+    } finally {
+      setSavingSection(null);
     }
   };
 
   const handleSaveCricketProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     setProfileFeedback(null);
+    setSavingSection('cricket');
     try {
       await updateMutation.mutateAsync({
         playingRole: playingRole === 'none' ? null : (playingRole as PlayingRole),
@@ -165,12 +172,15 @@ export function SettingsShell() {
         type: 'error',
         message: err instanceof Error ? err.message : 'Failed to update cricket profile',
       });
+    } finally {
+      setSavingSection(null);
     }
   };
 
   const handleToggleNotifications = async (checked: boolean) => {
     setEmailNotifications(checked);
     setProfileFeedback(null);
+    setSavingSection('notifications');
     try {
       await updateMutation.mutateAsync({ emailNotificationsEnabled: checked });
       setProfileFeedback({
@@ -183,6 +193,8 @@ export function SettingsShell() {
         type: 'error',
         message: err instanceof Error ? err.message : 'Failed to update notification setting',
       });
+    } finally {
+      setSavingSection(null);
     }
   };
 
@@ -325,11 +337,19 @@ export function SettingsShell() {
                     type="button"
                     variant="ghost"
                     size="sm"
-                    disabled={updateMutation.isPending}
+                    disabled={savingSection === 'avatar'}
                     onClick={async () => {
-                      await updateMutation.mutateAsync({ image: null });
-                      setImage(null);
-                      setProfileFeedback({ type: 'success', message: 'Profile picture removed.' });
+                      setSavingSection('avatar');
+                      try {
+                        await updateMutation.mutateAsync({ image: null });
+                        setImage(null);
+                        setProfileFeedback({
+                          type: 'success',
+                          message: 'Profile picture removed.',
+                        });
+                      } finally {
+                        setSavingSection(null);
+                      }
                     }}
                   >
                     Remove
@@ -363,8 +383,11 @@ export function SettingsShell() {
               </div>
             </div>
             <div className="flex justify-end">
-              <Button type="submit" disabled={updateMutation.isPending || name.trim().length < 2}>
-                {updateMutation.isPending ? 'Saving...' : 'Save General'}
+              <Button
+                type="submit"
+                disabled={savingSection === 'general' || name.trim().length < 2}
+              >
+                {savingSection === 'general' ? 'Saving...' : 'Save General'}
               </Button>
             </div>
           </form>
@@ -460,8 +483,8 @@ export function SettingsShell() {
               </div>
             </div>
             <div className="flex justify-end">
-              <Button type="submit" disabled={updateMutation.isPending}>
-                {updateMutation.isPending ? 'Saving...' : 'Save Cricket Profile'}
+              <Button type="submit" disabled={savingSection === 'cricket'}>
+                {savingSection === 'cricket' ? 'Saving...' : 'Save Cricket Profile'}
               </Button>
             </div>
           </form>
@@ -492,7 +515,7 @@ export function SettingsShell() {
             <Switch
               id="email-notifications-toggle"
               checked={emailNotifications}
-              disabled={updateMutation.isPending}
+              disabled={savingSection === 'notifications'}
               onCheckedChange={handleToggleNotifications}
             />
           </div>
