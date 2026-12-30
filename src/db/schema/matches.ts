@@ -43,6 +43,7 @@ export const matches = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: 'restrict' }),
     endedBy: text('ended_by').references(() => user.id, { onDelete: 'set null' }),
+    deletedAt: timestamp('deleted_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -50,6 +51,7 @@ export const matches = pgTable(
     check('matches_overs_limit_chk', sql`${table.oversLimit} BETWEEN 1 AND 100`),
     index('matches_team_date_idx').on(table.teamId, table.matchDate),
     index('matches_team_status_idx').on(table.teamId, table.status),
+    index('matches_team_deleted_idx').on(table.teamId, table.deletedAt),
   ],
 );
 

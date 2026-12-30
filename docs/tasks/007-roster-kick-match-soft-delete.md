@@ -4,7 +4,8 @@
 
 - **Feature ID:** `FEAT-09`
 - **Phase / Priority:** `Phase 1.5: Pre-Launch Polish / P0`
-- **Status:** `Planned`
+- **Status:** `In Progress`
+- **Started:** `2026-12-30`
 - **Derived From:** [`docs/PRD.md`](../PRD.md), [`docs/SCHEMA_MODEL.md`](../SCHEMA_MODEL.md)
 
 ---
@@ -26,7 +27,7 @@ Two Coach-only lifecycle controls that keep teams and match schedules clean with
 
 | Task | Layer | Title | Status |
 |---|---|---|---|
-| `TASK-01` | Schema & Migration | Add `deletedAt` to `matches` (`src/db/schema/matches.ts`) + Migration | `TO_DO` |
+| `TASK-01` | Schema & Migration | Add `deletedAt` to `matches` (`src/db/schema/matches.ts`) + Migration | `COMPLETED` |
 | `TASK-02` | Services (Roster) | `kickTeamMember` + Re-Activate Existing `player_profile` on Invite Accept | `TO_DO` |
 | `TASK-03` | Services (Matches) | `softDeleteMatch` + Exclude `deletedAt IS NOT NULL` Across Match/Scorer/Analytics Queries | `TO_DO` |
 | `TASK-04` | API Routes | `DELETE /api/v1/teams/:teamId/members/:memberId` & `DELETE /api/v1/matches/:matchId` | `TO_DO` |
@@ -41,7 +42,7 @@ Two Coach-only lifecycle controls that keep teams and match schedules clean with
   - `src/db/schema/matches.ts`
 - **Goal:** Add `deletedAt: timestamp('deleted_at', { withTimezone: true })` and index on `(teamId, deletedAt)`, then generate & run migration.
 - **Verification Command:** `pnpm db:generate -- --name=add_matches_deleted_at && pnpm typecheck`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-02` [Services (Roster)]: Kick Player & Re-Join Re-Activation
 - **Spec Ref:** [`docs/api/teams.md`](../api/teams.md)
