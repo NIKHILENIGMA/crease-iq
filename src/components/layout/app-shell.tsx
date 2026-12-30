@@ -426,8 +426,24 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
 export function SharedAppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { data: session, isPending } = useSession();
   const [mobileOpen, setMobileOpen] = useState(false);
   const isMobileScorerRoute = pathname.endsWith('/score');
+
+  useEffect(() => {
+    if (!isPending && !session?.user) {
+      router.replace('/login');
+    }
+  }, [isPending, session?.user, router]);
+
+  if (isPending || !session?.user) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">
+        {isPending ? 'Loading workspace...' : 'Redirecting to sign in...'}
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen bg-background text-foreground">
