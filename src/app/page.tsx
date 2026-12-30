@@ -1,8 +1,19 @@
+'use client';
+
 import { Activity, ArrowRight, BarChart3, Shield, Trophy, Users } from 'lucide-react';
 import Link from 'next/link';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useSession } from '@/lib/auth-client';
+
+function getInitials(name: string | undefined | null): string {
+  if (!name) return 'CI';
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0] ?? ''}${parts[1][0] ?? ''}`.toUpperCase();
+}
 
 const FEATURES = [
   {
@@ -26,6 +37,9 @@ const FEATURES = [
 ] as const;
 
 export default function HomePage() {
+  const { data: session } = useSession();
+  const user = session?.user;
+
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <header className="sticky top-0 z-20 border-b border-border bg-card/90 backdrop-blur">
@@ -45,12 +59,38 @@ export default function HomePage() {
           </Link>
 
           <div className="flex items-center gap-2">
-            <Link href="/login" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
-              Sign In
-            </Link>
-            <Link href="/signup" className={buttonVariants({ size: 'sm' })}>
-              Get Started
-            </Link>
+            {user ? (
+              <>
+                <Link href="/teams" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+                  Team Hub
+                </Link>
+                <Link
+                  href="/settings"
+                  className={buttonVariants({
+                    variant: 'outline',
+                    size: 'sm',
+                    className: 'gap-2 pl-1.5 pr-3',
+                  })}
+                >
+                  <Avatar className="h-6 w-6 border border-border">
+                    {user.image ? <AvatarImage src={user.image} alt={user.name} /> : null}
+                    <AvatarFallback className="bg-primary/10 font-heading text-[10px] font-bold text-primary">
+                      {getInitials(user.name)}
+                    </AvatarFallback>
+                  </Avatar>
+                  <span className="max-w-32 truncate">{user.name}</span>
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link href="/login" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+                  Sign In
+                </Link>
+                <Link href="/signup" className={buttonVariants({ size: 'sm' })}>
+                  Get Started
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -75,31 +115,57 @@ export default function HomePage() {
             </p>
 
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Link
-                href="/signup"
-                className={buttonVariants({ size: 'lg', className: 'w-full gap-2 sm:w-auto' })}
-              >
-                <span>Create Free Account</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/login"
-                className={buttonVariants({
-                  variant: 'outline',
-                  size: 'lg',
-                  className: 'w-full sm:w-auto',
-                })}
-              >
-                Sign In to Workspace
-              </Link>
+              {user ? (
+                <>
+                  <Link
+                    href="/teams"
+                    className={buttonVariants({ size: 'lg', className: 'w-full gap-2 sm:w-auto' })}
+                  >
+                    <span>Go to Team Hub</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                  <Link
+                    href="/settings"
+                    className={buttonVariants({
+                      variant: 'outline',
+                      size: 'lg',
+                      className: 'w-full sm:w-auto',
+                    })}
+                  >
+                    Profile &amp; Settings
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href="/signup"
+                    className={buttonVariants({ size: 'lg', className: 'w-full gap-2 sm:w-auto' })}
+                  >
+                    <span>Create Free Account</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                  <Link
+                    href="/login"
+                    className={buttonVariants({
+                      variant: 'outline',
+                      size: 'lg',
+                      className: 'w-full sm:w-auto',
+                    })}
+                  >
+                    Sign In to Workspace
+                  </Link>
+                </>
+              )}
             </div>
 
-            <p className="mt-4 text-xs text-muted-foreground">
-              Already signed in?{' '}
-              <Link href="/teams" className="font-medium text-primary hover:underline">
-                Go to Team Hub →
-              </Link>
-            </p>
+            {!user ? (
+              <p className="mt-4 text-xs text-muted-foreground">
+                Already signed in?{' '}
+                <Link href="/teams" className="font-medium text-primary hover:underline">
+                  Go to Team Hub →
+                </Link>
+              </p>
+            ) : null}
           </div>
 
           <div className="mt-16 grid gap-5 md:grid-cols-3">
