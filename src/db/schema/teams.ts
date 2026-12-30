@@ -1,8 +1,10 @@
 import { sql } from 'drizzle-orm';
 import {
   boolean,
+  check,
   index,
   integer,
+  jsonb,
   pgTable,
   text,
   timestamp,
@@ -93,4 +95,27 @@ export const teamEvents = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index('team_events_team_event_at_idx').on(table.teamId, table.eventAt)],
+);
+
+export const teamEmailLogs = pgTable(
+  'team_email_logs',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    teamId: text('team_id')
+      .notNull()
+      .references(() => organization.id, { onDelete: 'cascade' }),
+    senderUserId: text('sender_user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'restrict' }),
+    subject: text('subject').notNull(),
+    body: text('body').notNull(),
+    recipientCount: integer('recipient_count').notNull(),
+    recipientEmails: jsonb('recipient_emails').$type<string[]>().notNull(),
+    status: text('status').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    check('team_email_logs_recipient_count_check', sql`${table.recipientCount} >= 0`),
+    index('team_email_logs_team_created_idx').on(table.teamId, table.createdAt.desc()),
+  ],
 );

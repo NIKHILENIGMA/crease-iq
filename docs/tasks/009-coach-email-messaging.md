@@ -4,7 +4,8 @@
 
 - **Feature ID:** `FEAT-11`
 - **Phase / Priority:** `Phase 1.5: Pre-Launch Polish / P0`
-- **Status:** `Planned`
+- **Status:** `In Progress`
+- **Started:** 2026-12-30
 - **Derived From:** [`docs/PRD.md`](../PRD.md), [`docs/SCHEMA_MODEL.md`](../SCHEMA_MODEL.md)
 
 ---
@@ -27,7 +28,7 @@ A Coach-only one-way (`no-reply`) email messaging workflow powered by Resend:
 
 | Task | Layer | Title | Status |
 |---|---|---|---|
-| `TASK-01` | Schema & Contracts | `team_email_logs` Table (`src/db/schema/teams.ts`) + Migration + Zod Schemas | `TO_DO` |
+| `TASK-01` | Schema & Contracts | `team_email_logs` Table (`src/db/schema/teams.ts`) + Migration + Zod Schemas | `COMPLETED` |
 | `TASK-02` | Service & API | `email.service.ts` (Resend + Opt-Out Filter + Log) & `/emails` Route | `TO_DO` |
 | `TASK-03` | Client State | `api-client.ts` Helpers & `src/hooks/use-team-emails.ts` | `TO_DO` |
 | `TASK-04` | UI Views | Messaging Composer + Recipient Picker Dialog + Sent History & Quick-Message in Roster | `TO_DO` |
@@ -42,7 +43,7 @@ A Coach-only one-way (`no-reply`) email messaging workflow powered by Resend:
   - `src/lib/validators/emails.ts`
 - **Goal:** Add `teamEmailLogs` Drizzle table, generate migration, and define `sendTeamEmailSchema` (`subject`, `body`, `recipientUserIds`).
 - **Verification Command:** `pnpm db:generate -- --name=add_team_email_logs && pnpm typecheck`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-02` [Service & API]: Resend Email Service & `/emails` Route
 - **Spec Ref:** [`docs/api/teams.md`](../api/teams.md)
