@@ -1,12 +1,32 @@
 'use client';
 
-import { Activity, ArrowRight, BarChart3, Shield, Trophy, Users } from 'lucide-react';
+import {
+  Activity,
+  ArrowRight,
+  BarChart3,
+  LayoutGrid,
+  LogOut,
+  Settings,
+  Shield,
+  Trophy,
+  Users,
+} from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { useSession } from '@/lib/auth-client';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { signOut, useSession } from '@/lib/auth-client';
 
 function getInitials(name: string | undefined | null): string {
   if (!name) return 'CI';
@@ -37,6 +57,7 @@ const FEATURES = [
 ] as const;
 
 export default function HomePage() {
+  const router = useRouter();
   const { data: session } = useSession();
   const user = session?.user;
 
@@ -60,27 +81,52 @@ export default function HomePage() {
 
           <div className="flex items-center gap-2">
             {user ? (
-              <>
-                <Link href="/teams" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
-                  Team Hub
-                </Link>
-                <Link
-                  href="/settings"
-                  className={buttonVariants({
-                    variant: 'outline',
-                    size: 'sm',
-                    className: 'gap-2 pl-1.5 pr-3',
-                  })}
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  aria-label="Open profile menu"
+                  className="rounded-full outline-none ring-offset-background transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <Avatar className="h-6 w-6 border border-border">
+                  <Avatar className="h-9 w-9 border border-border">
                     {user.image ? <AvatarImage src={user.image} alt={user.name} /> : null}
-                    <AvatarFallback className="bg-primary/10 font-heading text-[10px] font-bold text-primary">
+                    <AvatarFallback className="bg-primary/10 font-heading text-xs font-bold text-primary">
                       {getInitials(user.name)}
                     </AvatarFallback>
                   </Avatar>
-                  <span className="max-w-32 truncate">{user.name}</span>
-                </Link>
-              </>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuGroup>
+                    <DropdownMenuLabel className="font-normal">
+                      <div className="flex flex-col space-y-0.5">
+                        <p className="truncate text-sm font-semibold text-foreground">
+                          {user.name}
+                        </p>
+                        <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+                      </div>
+                    </DropdownMenuLabel>
+                  </DropdownMenuGroup>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => router.push('/teams')} className="gap-2">
+                    <LayoutGrid className="h-4 w-4" />
+                    <span>Teams</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => router.push('/settings')} className="gap-2">
+                    <Settings className="h-4 w-4" />
+                    <span>Settings</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    variant="destructive"
+                    className="gap-2"
+                    onClick={async () => {
+                      await signOut();
+                      router.refresh();
+                    }}
+                  >
+                    <LogOut className="h-4 w-4" />
+                    <span>Logout</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             ) : (
               <>
                 <Link href="/login" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
