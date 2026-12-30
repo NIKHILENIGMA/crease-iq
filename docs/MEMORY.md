@@ -166,3 +166,17 @@
 ### Additional Conventions & Gotchas
 - **PowerShell `(dashboard)` Path Quoting:** Route group parentheses like `src/app/(dashboard)/settings/page.tsx` must be single-quoted in Windows PowerShell commands (`'src/app/(dashboard)/...'`) so PowerShell doesn't parse `(dashboard)` as a subexpression.
 - **Next Up:** Run `pnpm db:migrate` locally, test `/settings`, then proceed to Slice `007` (`FEAT-07` — Coach Roster Removal & Match Soft-Delete).
+
+---
+
+## 2026-12-30 — Slice `007` (`FEAT-07` — Coach Roster Removal & Match Soft-Delete)
+
+### Completed
+- **Slice `007` (`FEAT-07` on `feat/roster-kick-match-soft-delete`):**
+  - Added `deletedAt` (`timestamp('deleted_at', { withTimezone: true })`) and `matches_team_deleted_idx` to `src/db/schema/matches.ts` with migration `0005_add_matches_deleted_at.sql` (`12d6e1f`).
+  - Implemented `assertCanKickMember` (409 `CONFLICT` on self-kick) and transactional `kickTeamMember` (deletes `member` row + marks `player_profiles.isActive = false` while preserving past match scorecard stats) in `src/lib/services/team.service.ts`, plus `isActive = true` reactivation when a kicked player rejoins via invite in `src/lib/services/invite.service.ts` (`3ad4dd3`).
+  - Implemented `assertCanDeleteMatch` (422 `CONFLICT` for `live` matches) and `softDeleteMatch` in `src/lib/services/match.service.ts`, and added `isNull(matches.deletedAt)` filters across `match.service.ts`, `scoreboard.service.ts`, and `analytics.service.ts` (`c29022e`).
+  - Wired Coach-only `DELETE /api/v1/teams/[teamId]/members/[memberId]` and `DELETE /api/v1/matches/[matchId]` route handlers (`747072d`).
+  - Added `kickTeamMemberRequest` / `softDeleteMatchRequest` in `src/lib/api-client.ts` and Coach-only Kick / Delete confirmation dialogs in `src/components/teams/roster-manager.tsx` and `src/components/matches/match-list.tsx` (`00f1f5c`).
+  - Added 5 Vitest unit tests in `tests/admin-controls.test.ts` and verified `pnpm typecheck`, `pnpm test` (`41/41` passing across 7 suites), and `pnpm build` (`21/21` routes) (`e337400`).
+- **Next Up:** Proceed to Slice `008` (`FEAT-08` — Team Events & Match-Day Schedule Board).
