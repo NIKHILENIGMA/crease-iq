@@ -180,3 +180,19 @@
   - Added `kickTeamMemberRequest` / `softDeleteMatchRequest` in `src/lib/api-client.ts` and Coach-only Kick / Delete confirmation dialogs in `src/components/teams/roster-manager.tsx` and `src/components/matches/match-list.tsx` (`00f1f5c`).
   - Added 5 Vitest unit tests in `tests/admin-controls.test.ts` and verified `pnpm typecheck`, `pnpm test` (`41/41` passing across 7 suites), and `pnpm build` (`21/21` routes) (`e337400`).
 - **Next Up:** Proceed to Slice `008` (`FEAT-08` — Team Events & Match-Day Schedule Board).
+
+---
+
+## 2026-12-30 — Slice `008` (`FEAT-08`) & Auth/Settings UX Polish
+
+### Completed
+- **Slice `008` (`FEAT-08` — Team Events & Match-Day Schedule Board on `feat/team-events-board`):**
+  - Added `teamEvents` table (`id`, `teamId`, `title`, `venue`, `eventAt`, `createdBy`, `createdAt`, `updatedAt`) in `src/db/schema/teams.ts`, migration `0006_add_team_events.sql`, and Zod schemas in `src/lib/validators/events.ts` (`8f412f6`).
+  - Implemented `listTeamEvents`, `createTeamEvent`, `updateTeamEvent`, and `deleteTeamEvent` in `src/lib/services/events.service.ts` + `/api/v1/teams/[teamId]/events` & `[eventId]` route handlers (`23f723a`).
+  - Added typed fetchers in `src/lib/api-client.ts`, React Query hooks in `src/hooks/use-events.ts` (`95bdab6`), `/teams/[teamId]/events` UI (`src/components/events/events-board.tsx`) wrapped in `<Suspense>` (`8f33b6d`), and the **Events** sidebar link in `src/components/layout/app-shell.tsx` (`af19bb9`).
+  - Added 5 Vitest unit tests in `tests/team-events.test.ts` and verified `pnpm typecheck`, `pnpm test` (`46/46` passing across 8 suites), and `pnpm build` (`22/22` routes) (`8960100`).
+- **Home, Settings & Dashboard Auth Polish:**
+  - Replaced `Sign In` / `Get Started` on `/` (`src/app/page.tsx`) with a circular profile avatar dropdown (`Teams`, `Settings`, `Logout`) when signed in (`3d97157`).
+  - Isolated per-section `savingSection` loading state (`bd65bb4`) and added `5.5s` auto-dismiss for `profileFeedback` (`218fb5b`) in `src/components/settings/settings-shell.tsx`.
+  - Added unauthenticated redirect to `/login` inside `SharedAppShell` (`src/components/layout/app-shell.tsx`) so dashboard routes never flash unauthenticated error states (`d9a23ca`).
+- **Next Up:** Merge `feat/team-events-board` into `main` when ready, then proceed to Slice `009` (`FEAT-09` — Coach-to-Player Email Messaging).
