@@ -15,7 +15,6 @@
 | `003` | [003-live-ball-scorer.md](./003-live-ball-scorer.md) | `FEAT-03` | Phase 1: MVP Core | **P0** | `Completed` | 2026-12-22 | 2026-12-22 | Mobile-first live ball-by-ball scorer with IndexedDB offline caching & idempotent sync |
 | `004` | [004-live-scoreboard-scorecard.md](./004-live-scoreboard-scorecard.md) | `FEAT-04` | Phase 1: MVP Core | **P0** | `Completed` | 2026-12-22 | 2026-12-22 | Live match scoreboard with 4s smart polling and server-side privacy-enforced scorecard |
 | `005` | [005-cricket-analytics-dashboard.md](./005-cricket-analytics-dashboard.md) | `FEAT-05` | Phase 1: MVP Core | **P0** | `Completed` | 2026-12-23 | 2026-12-23 | Role-restricted batting, bowling, fielding, phase-wise, worm, and last-N-match analytics |
-
 | `006` | [006-user-settings-profile.md](./006-user-settings-profile.md) | `FEAT-06` | Phase 1.5: Pre-Launch | **P0** | `Completed` | 2026-12-29 | 2026-12-29 | Sectioned `/settings` page: General, Global Cricket Role, Email Notifications & Change Password |
 | `007` | [007-roster-kick-match-soft-delete.md](./007-roster-kick-match-soft-delete.md) | `FEAT-07` | Phase 1.5: Pre-Launch | **P0** | `Planned` | — | — | Coach-only roster kick (preserving history & allowing rejoin) and match soft-delete (`deletedAt`) |
 | `008` | [008-team-events-board.md](./008-team-events-board.md) | `FEAT-08` | Phase 1.5: Pre-Launch | **P0** | `Planned` | — | — | Dedicated `/teams/[teamId]/events` schedule board (Coach CRUD, Player read-only) |
