@@ -146,7 +146,7 @@ export async function getTeamRoster(
     })
     .from(playerProfiles)
     .leftJoin(user, eq(playerProfiles.userId, user.id))
-    .where(eq(playerProfiles.teamId, teamId));
+    .where(and(eq(playerProfiles.teamId, teamId), eq(playerProfiles.isActive, true)));
 
   if (callerRole !== 'coach') {
     return { role: callerRole, players, members: [] };
@@ -223,6 +223,51 @@ export async function updateMemberRole(
     name: target.name,
     email: target.email,
     role: nextRole,
+  };
+}
+
+export function assertCanKickMember(targetUserId: string, callerUserId: string): void {
+  if (targetUserId === callerUserId) {
+    throw new AppError('CONFLICT', 'You cannot remove yourself from the team', 409);
+  }
+}
+
+export async function kickTeamMember(
+  teamId: string,
+  memberId: string,
+  callerUserId: string,
+): Promise<{ memberId: string; userId: string; removed: true }> {
+  await requireTeamRole(teamId, callerUserId, ['coach']);
+
+  const targetRows = await db
+    .select({
+      memberId: member.id,
+      userId: member.userId,
+    })
+    .from(member)
+    .where(and(eq(member.id, memberId), eq(member.organizationId, teamId)))
+    .limit(1);
+
+  const target = targetRows[0];
+  if (!target) {
+    throw new AppError('NOT_FOUND', 'Team member not found', 404);
+  }
+
+  assertCanKickMember(target.userId, callerUserId);
+
+  await db.transaction(async (tx) => {
+    await tx.delete(member).where(and(eq(member.id, memberId), eq(member.organizationId, teamId)));
+
+    await tx
+      .update(playerProfiles)
+      .set({ isActive: false, updatedAt: new Date() })
+      .where(and(eq(playerProfiles.teamId, teamId), eq(playerProfiles.userId, target.userId)));
+  });
+
+  return {
+    memberId: target.memberId,
+    userId: target.userId,
+    removed: true,
   };
 }
 

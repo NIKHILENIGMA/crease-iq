@@ -104,7 +104,12 @@ export async function acceptInvite(
 
   if (existingProfile.length === 0) {
     const userRows = await db
-      .select({ name: user.name })
+      .select({
+        name: user.name,
+        playingRole: user.playingRole,
+        battingStyle: user.battingStyle,
+        bowlingStyle: user.bowlingStyle,
+      })
       .from(user)
       .where(eq(user.id, userId))
       .limit(1);
@@ -113,7 +118,16 @@ export async function acceptInvite(
       teamId: invite.teamId,
       userId,
       displayName: userRows[0]?.name ?? 'Player',
+      playingRole: userRows[0]?.playingRole ?? null,
+      battingStyle: userRows[0]?.battingStyle ?? null,
+      bowlingStyle: userRows[0]?.bowlingStyle ?? null,
+      isActive: true,
     });
+  } else {
+    await db
+      .update(playerProfiles)
+      .set({ isActive: true, updatedAt: now })
+      .where(eq(playerProfiles.id, existingProfile[0].id));
   }
 
   return { teamId: invite.teamId, role: 'player' };
