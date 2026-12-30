@@ -4,8 +4,9 @@
 
 - **Feature ID:** `FEAT-10`
 - **Phase / Priority:** `Phase 1.5: Pre-Launch Polish / P0`
-- **Status:** `In Progress`
+- **Status:** `Completed`
 - **Started:** `2026-12-30`
+- **Completed:** `2026-12-30`
 - **Derived From:** [`docs/PRD.md`](../PRD.md), [`docs/SCHEMA_MODEL.md`](../SCHEMA_MODEL.md)
 
 ---
@@ -29,7 +30,7 @@ A dedicated **Events** tab in the left sidebar (`/teams/[teamId]/events`) where 
 | `TASK-02` | Service & API | `events.service.ts` + `/api/v1/teams/:teamId/events` & `[eventId]` Routes | `COMPLETED` |
 | `TASK-03` | Client State | `api-client.ts` Helpers & `src/hooks/use-events.ts` | `COMPLETED` |
 | `TASK-04` | UI Views | `/teams/[teamId]/events` Page, Event Dialog & Sidebar **Events** Link | `COMPLETED` |
-| `TASK-05` | Verification | Unit Tests (`tests/team-events.test.ts`), `typecheck`, `lint`, `build` | `TO_DO` |
+| `TASK-05` | Verification | Unit Tests (`tests/team-events.test.ts`), `typecheck`, `lint`, `build` | `COMPLETED` |
 
 ---
 
@@ -77,4 +78,11 @@ A dedicated **Events** tab in the left sidebar (`/teams/[teamId]/events`) where 
   - `tests/team-events.test.ts`
 - **Goal:** Verify Zod validation, Coach-only write RBAC, and team isolation for events.
 - **Verification Command:** `pnpm typecheck && pnpm lint && pnpm test && pnpm build`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
+
+---
+
+## 6. Where We Ended & Continuity Notes
+- **Implemented:** `team_events` table + migration `0006_add_team_events.sql`, Zod schemas (`src/lib/validators/events.ts`), `events.service.ts` (`listTeamEvents`, `createTeamEvent`, `updateTeamEvent`, `deleteTeamEvent`), `/api/v1/teams/:teamId/events` & `[eventId]` routes, `useTeamEvents` / mutation hooks, `/teams/[teamId]/events` UI + **Events** sidebar link, and 5 unit tests in `tests/team-events.test.ts`.
+- **Pending Environment Action:** Run `pnpm db:migrate` against your target Postgres database to apply `0006_add_team_events.sql`.
+- **Next Slice:** `009` (`FEAT-09` — Coach-to-Player Email Messaging).
