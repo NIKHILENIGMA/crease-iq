@@ -26,7 +26,7 @@ A dedicated **Events** tab in the left sidebar (`/teams/[teamId]/events`) where 
 | Task | Layer | Title | Status |
 |---|---|---|---|
 | `TASK-01` | Schema & Contracts | `team_events` Table (`src/db/schema/teams.ts`) + Migration + Zod Schemas | `COMPLETED` |
-| `TASK-02` | Service & API | `events.service.ts` + `/api/v1/teams/:teamId/events` & `[eventId]` Routes | `TO_DO` |
+| `TASK-02` | Service & API | `events.service.ts` + `/api/v1/teams/:teamId/events` & `[eventId]` Routes | `COMPLETED` |
 | `TASK-03` | Client State | `api-client.ts` Helpers & `src/hooks/use-events.ts` | `TO_DO` |
 | `TASK-04` | UI Views | `/teams/[teamId]/events` Page, Event Dialog & Sidebar **Events** Link | `TO_DO` |
 | `TASK-05` | Verification | Unit Tests (`tests/team-events.test.ts`), `typecheck`, `lint`, `build` | `TO_DO` |
@@ -50,7 +50,7 @@ A dedicated **Events** tab in the left sidebar (`/teams/[teamId]/events`) where 
   - `src/app/api/v1/teams/[teamId]/events/[eventId]/route.ts`
 - **Goal:** Implement team-scoped `listTeamEvents`, `createTeamEvent`, `updateTeamEvent`, `deleteTeamEvent` (Coach-only writes, member-only reads).
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-03` [Client State]: Typed Events Fetchers & React Query Hooks
 - **Spec Ref:** [`docs/api/teams.md`](../api/teams.md)
