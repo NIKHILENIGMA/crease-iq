@@ -4,8 +4,9 @@
 
 - **Feature ID:** `FEAT-09`
 - **Phase / Priority:** `Phase 1.5: Pre-Launch Polish / P0`
-- **Status:** `In Progress`
+- **Status:** `Completed`
 - **Started:** `2026-12-30`
+- **Completed:** `2026-12-30`
 - **Derived From:** [`docs/PRD.md`](../PRD.md), [`docs/SCHEMA_MODEL.md`](../SCHEMA_MODEL.md)
 
 ---
@@ -32,7 +33,7 @@ Two Coach-only lifecycle controls that keep teams and match schedules clean with
 | `TASK-03` | Services (Matches) | `softDeleteMatch` + Exclude `deletedAt IS NOT NULL` Across Match/Scorer/Analytics Queries | `COMPLETED` |
 | `TASK-04` | API Routes | `DELETE /api/v1/teams/:teamId/members/:memberId` & `DELETE /api/v1/matches/:matchId` | `COMPLETED` |
 | `TASK-05` | UI Views | Kick Action + Confirmation Dialog in `roster-manager.tsx` & Delete Match in `match-list.tsx` | `COMPLETED` |
-| `TASK-06` | Verification | Unit Tests (`tests/admin-controls.test.ts`), `typecheck`, `lint`, `build` | `TO_DO` |
+| `TASK-06` | Verification | Unit Tests (`tests/admin-controls.test.ts`), `typecheck`, `lint`, `build` | `COMPLETED` |
 
 ---
 
@@ -87,4 +88,11 @@ Two Coach-only lifecycle controls that keep teams and match schedules clean with
   - `tests/admin-controls.test.ts`
 - **Goal:** Verify self-kick guard, `isActive` toggle & rejoin preservation, `live` match delete rejection, and `deletedAt` exclusion.
 - **Verification Command:** `pnpm typecheck && pnpm lint && pnpm test && pnpm build`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
+
+---
+
+## 6. Where We Ended & Continuity Notes
+- **Implemented:** `matches.deleted_at` + migration `0005_add_matches_deleted_at.sql`, `kickTeamMember` + invite `isActive = true` reactivation, `softDeleteMatch` + `isNull(matches.deletedAt)` query filters across match/scoreboard/analytics services, `DELETE /api/v1/teams/:teamId/members/:memberId` & `DELETE /api/v1/matches/:matchId`, confirmation dialogs in `roster-manager.tsx` & `match-list.tsx`, and 5 unit tests in `tests/admin-controls.test.ts`.
+- **Pending Environment Action:** Run `pnpm db:migrate` against your target Postgres database to apply `0005_add_matches_deleted_at.sql`.
+- **Next Slice:** `008` (`FEAT-08` — Team Events & Match-Day Schedule Board).
