@@ -27,7 +27,7 @@ A dedicated **Events** tab in the left sidebar (`/teams/[teamId]/events`) where 
 |---|---|---|---|
 | `TASK-01` | Schema & Contracts | `team_events` Table (`src/db/schema/teams.ts`) + Migration + Zod Schemas | `COMPLETED` |
 | `TASK-02` | Service & API | `events.service.ts` + `/api/v1/teams/:teamId/events` & `[eventId]` Routes | `COMPLETED` |
-| `TASK-03` | Client State | `api-client.ts` Helpers & `src/hooks/use-events.ts` | `TO_DO` |
+| `TASK-03` | Client State | `api-client.ts` Helpers & `src/hooks/use-events.ts` | `COMPLETED` |
 | `TASK-04` | UI Views | `/teams/[teamId]/events` Page, Event Dialog & Sidebar **Events** Link | `TO_DO` |
 | `TASK-05` | Verification | Unit Tests (`tests/team-events.test.ts`), `typecheck`, `lint`, `build` | `TO_DO` |
 
@@ -59,7 +59,7 @@ A dedicated **Events** tab in the left sidebar (`/teams/[teamId]/events`) where 
   - `src/hooks/use-events.ts`
 - **Goal:** Add `fetchTeamEvents`, `createTeamEvent`, `updateTeamEvent`, `deleteTeamEvent` and React Query hooks.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-04` [UI Views]: `/teams/[teamId]/events` Page & Sidebar Link
 - **Spec Ref:** [`docs/BRAND_DESIGN.md`](../BRAND_DESIGN.md)

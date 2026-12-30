@@ -10,6 +10,7 @@ import type {
   AnalyticsTrendsDto,
   AnalyticsTrendsQuery,
 } from '@/lib/validators/analytics';
+import type { CreateEventInput, TeamEventDto, UpdateEventInput } from '@/lib/validators/events';
 import type {
   CreateMatchInput,
   MatchSummaryDto,
@@ -25,7 +26,7 @@ import type {
   UpdateLastDeliveryInput,
 } from '@/lib/validators/scoring';
 import type { ProfileSettingsDto, UpdateProfileSettingsInput } from '@/lib/validators/settings';
-import type { CloudinarySignatureDto } from '@/lib/validators/teams';
+import type { CloudinarySignatureDto, TeamRole } from '@/lib/validators/teams';
 
 export class ApiClientError extends Error {
   readonly code: ApiErrorCode;
@@ -214,6 +215,44 @@ export function softDeleteMatchRequest(
   matchId: string,
 ): Promise<{ id: string; deletedAt: string }> {
   return apiFetch<{ id: string; deletedAt: string }>(`/api/v1/matches/${matchId}`, {
+    method: 'DELETE',
+  });
+}
+
+export function fetchTeamEvents(
+  teamId: string,
+): Promise<{ role: TeamRole; events: TeamEventDto[] }> {
+  return apiFetch<{ role: TeamRole; events: TeamEventDto[] }>(`/api/v1/teams/${teamId}/events`, {
+    cache: 'no-store',
+  });
+}
+
+export function createTeamEventRequest(
+  teamId: string,
+  input: CreateEventInput,
+): Promise<{ event: TeamEventDto }> {
+  return apiFetch<{ event: TeamEventDto }>(`/api/v1/teams/${teamId}/events`, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export function updateTeamEventRequest(
+  teamId: string,
+  eventId: string,
+  input: UpdateEventInput,
+): Promise<{ event: TeamEventDto }> {
+  return apiFetch<{ event: TeamEventDto }>(`/api/v1/teams/${teamId}/events/${eventId}`, {
+    method: 'PATCH',
+    body: JSON.stringify(input),
+  });
+}
+
+export function deleteTeamEventRequest(
+  teamId: string,
+  eventId: string,
+): Promise<{ deleted: true }> {
+  return apiFetch<{ deleted: true }>(`/api/v1/teams/${teamId}/events/${eventId}`, {
     method: 'DELETE',
   });
 }
