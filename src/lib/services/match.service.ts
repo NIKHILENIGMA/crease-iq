@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull } from 'drizzle-orm';
 import { db } from '@/db';
 import { innings, matches, matchPhases, matchSquads, playerProfiles } from '@/db/schema';
 import { AppError } from '@/lib/http/envelope';
@@ -169,7 +169,7 @@ export async function listTeamMatches(
   const matchRows = await db
     .select()
     .from(matches)
-    .where(eq(matches.teamId, teamId))
+    .where(and(eq(matches.teamId, teamId), isNull(matches.deletedAt)))
     .orderBy(desc(matches.matchDate), desc(matches.createdAt));
 
   if (matchRows.length === 0) {
@@ -250,7 +250,11 @@ export async function updateMatchStatus(
   callerUserId: string,
   input: UpdateMatchStatusInput,
 ): Promise<MatchSummaryDto> {
-  const existingRows = await db.select().from(matches).where(eq(matches.id, matchId)).limit(1);
+  const existingRows = await db
+    .select()
+    .from(matches)
+    .where(and(eq(matches.id, matchId), isNull(matches.deletedAt)))
+    .limit(1);
 
   const existing = existingRows[0];
   if (!existing) {
@@ -362,5 +366,44 @@ export async function updateMatchStatus(
     })),
     squadCount: squadRows.length,
     createdAt: updated.createdAt.toISOString(),
+  };
+}
+
+export function assertCanDeleteMatch(status: MatchStatus): void {
+  if (status === 'live') {
+    throw new AppError(
+      'CONFLICT',
+      'Live matches cannot be deleted. End or abandon the match first.',
+      422,
+    );
+  }
+}
+
+export async function softDeleteMatch(
+  matchId: string,
+  callerUserId: string,
+): Promise<{ id: string; deletedAt: string }> {
+  const [existing] = await db
+    .select()
+    .from(matches)
+    .where(and(eq(matches.id, matchId), isNull(matches.deletedAt)))
+    .limit(1);
+
+  if (!existing) {
+    throw new AppError('NOT_FOUND', 'Match not found', 404);
+  }
+
+  await requireTeamRole(existing.teamId, callerUserId, ['coach']);
+  assertCanDeleteMatch(existing.status);
+
+  const now = new Date();
+  await db
+    .update(matches)
+    .set({ deletedAt: now, updatedAt: now })
+    .where(and(eq(matches.id, matchId), isNull(matches.deletedAt)));
+
+  return {
+    id: existing.id,
+    deletedAt: now.toISOString(),
   };
 }

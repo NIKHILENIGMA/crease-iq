@@ -29,7 +29,7 @@ Two Coach-only lifecycle controls that keep teams and match schedules clean with
 |---|---|---|---|
 | `TASK-01` | Schema & Migration | Add `deletedAt` to `matches` (`src/db/schema/matches.ts`) + Migration | `COMPLETED` |
 | `TASK-02` | Services (Roster) | `kickTeamMember` + Re-Activate Existing `player_profile` on Invite Accept | `COMPLETED` |
-| `TASK-03` | Services (Matches) | `softDeleteMatch` + Exclude `deletedAt IS NOT NULL` Across Match/Scorer/Analytics Queries | `TO_DO` |
+| `TASK-03` | Services (Matches) | `softDeleteMatch` + Exclude `deletedAt IS NOT NULL` Across Match/Scorer/Analytics Queries | `COMPLETED` |
 | `TASK-04` | API Routes | `DELETE /api/v1/teams/:teamId/members/:memberId` & `DELETE /api/v1/matches/:matchId` | `TO_DO` |
 | `TASK-05` | UI Views | Kick Action + Confirmation Dialog in `roster-manager.tsx` & Delete Match in `match-list.tsx` | `TO_DO` |
 | `TASK-06` | Verification | Unit Tests (`tests/admin-controls.test.ts`), `typecheck`, `lint`, `build` | `TO_DO` |
@@ -60,7 +60,7 @@ Two Coach-only lifecycle controls that keep teams and match schedules clean with
   - `src/lib/services/analytics.service.ts`
 - **Goal:** Implement `softDeleteMatch(matchId, callerUserId)` (422 `CONFLICT` if `status === 'live'`) and add `isNull(matches.deletedAt)` filters across match list, scoreboard, and analytics queries.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-04` [API Routes]: `DELETE` Member & `DELETE` Match Endpoints
 - **Spec Ref:** [`docs/api/teams.md`](../api/teams.md), [`docs/api/matches.md`](../api/matches.md)

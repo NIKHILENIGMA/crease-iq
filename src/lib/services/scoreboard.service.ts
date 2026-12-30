@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
 import { db } from '@/db';
 import { deliveries, innings, matches, matchSquads, playerProfiles } from '@/db/schema';
 import { AppError } from '@/lib/http/envelope';
@@ -398,7 +398,11 @@ export function aggregateInningsScorecard(params: {
 }
 
 async function loadMatchScoreboardContext(matchId: string, callerUserId: string) {
-  const [match] = await db.select().from(matches).where(eq(matches.id, matchId)).limit(1);
+  const [match] = await db
+    .select()
+    .from(matches)
+    .where(and(eq(matches.id, matchId), isNull(matches.deletedAt)))
+    .limit(1);
   if (!match) {
     throw new AppError('NOT_FOUND', 'Match not found', 404);
   }

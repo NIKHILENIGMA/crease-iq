@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull } from 'drizzle-orm';
 import { db } from '@/db';
 import {
   deliveries,
@@ -518,7 +518,7 @@ export async function getAnalyticsOverview(
       matchDate: matches.matchDate,
     })
     .from(matches)
-    .where(eq(matches.teamId, teamId))
+    .where(and(eq(matches.teamId, teamId), isNull(matches.deletedAt)))
     .orderBy(desc(matches.matchDate), desc(matches.createdAt));
 
   const availableMatches = allTeamMatches.filter(
@@ -603,7 +603,7 @@ export async function getAnalyticsTrends(
       matchDate: matches.matchDate,
     })
     .from(matches)
-    .where(eq(matches.teamId, teamId))
+    .where(and(eq(matches.teamId, teamId), isNull(matches.deletedAt)))
     .orderBy(desc(matches.matchDate), desc(matches.createdAt));
 
   const eligibleMatches = allTeamMatches.filter(
