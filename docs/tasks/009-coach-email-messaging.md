@@ -29,7 +29,7 @@ A Coach-only one-way (`no-reply`) email messaging workflow powered by Resend:
 | Task | Layer | Title | Status |
 |---|---|---|---|
 | `TASK-01` | Schema & Contracts | `team_email_logs` Table (`src/db/schema/teams.ts`) + Migration + Zod Schemas | `COMPLETED` |
-| `TASK-02` | Service & API | `email.service.ts` (Resend + Opt-Out Filter + Log) & `/emails` Route | `TO_DO` |
+| `TASK-02` | Service & API | `email.service.ts` (Resend + Opt-Out Filter + Log) & `/emails` Route | `COMPLETED` |
 | `TASK-03` | Client State | `api-client.ts` Helpers & `src/hooks/use-team-emails.ts` | `TO_DO` |
 | `TASK-04` | UI Views | Messaging Composer + Recipient Picker Dialog + Sent History & Quick-Message in Roster | `TO_DO` |
 | `TASK-05` | Verification | Unit Tests (`tests/team-emails.test.ts`), `typecheck`, `lint`, `build` | `TO_DO` |
@@ -52,7 +52,7 @@ A Coach-only one-way (`no-reply`) email messaging workflow powered by Resend:
   - `src/app/api/v1/teams/[teamId]/emails/route.ts`
 - **Goal:** Implement `sendTeamEmail` (one-way `no-reply` via `resend`, filtering `emailNotificationsEnabled = true`, logging to `team_email_logs`) and `listTeamEmailLogs` (Coach-only).
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-03` [Client State]: Typed Email Fetchers & React Query Hooks
 - **Spec Ref:** [`docs/api/teams.md`](../api/teams.md)
