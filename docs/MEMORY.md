@@ -196,3 +196,21 @@
   - Isolated per-section `savingSection` loading state (`bd65bb4`) and added `5.5s` auto-dismiss for `profileFeedback` (`218fb5b`) in `src/components/settings/settings-shell.tsx`.
   - Added unauthenticated redirect to `/login` inside `SharedAppShell` (`src/components/layout/app-shell.tsx`) so dashboard routes never flash unauthenticated error states (`d9a23ca`).
 - **Next Up:** Merge `feat/team-events-board` into `main` when ready, then proceed to Slice `009` (`FEAT-09` — Coach-to-Player Email Messaging).
+
+---
+
+## 2026-12-31 — Slice `009` (`FEAT-09`) & Instant Navigation Fix
+
+### Completed
+- **Slice `009` (`FEAT-09` — Coach-to-Player Email Messaging on `feat/coach-email-messaging`):**
+  - Added `teamEmailLogs` table (`recipient_count >= 0` check, `(team_id, created_at DESC)` index) in `src/db/schema/teams.ts`, migration `0007_add_team_email_logs.sql`, and `sendTeamEmailSchema` + DTOs in `src/lib/validators/emails.ts` (`f120f74`).
+  - Implemented Coach-only `listTeamEmailLogs` and `sendTeamEmail` (Resend one-way `no-reply` with `emailNotificationsEnabled` opt-out filtering, BCC privacy, and `team_email_logs` persistence) in `src/lib/services/email.service.ts` and `src/app/api/v1/teams/[teamId]/emails/route.ts` (`440288f`).
+  - Added `fetchTeamEmailLogs` / `sendTeamEmail` in `src/lib/api-client.ts` and React Query hooks in `src/hooks/use-team-emails.ts` (`c0ed553`).
+  - Built `TeamMessagingPanel` (`src/components/teams/team-messaging-panel.tsx`) and wired it in `src/components/teams/roster-manager.tsx` (`c4ce052`), then restructured it into a right-side `shadcn/ui` `Sheet` with **Team Message** and **History** tabs triggered by the header **Announcement** button on `src/app/(dashboard)/teams/[teamId]/roster/page.tsx` and per-player **Mail** buttons (`527fd50`).
+  - Added 5 Vitest unit tests in `tests/team-emails.test.ts` and verified `pnpm typecheck`, `pnpm test` (`51/51` passing across 9 suites), and `pnpm build` (`22/22` routes) (`5bf380f`).
+- **Next.js 16 Instant Navigation Fix:**
+  - Updated `SharedAppShell` (`src/components/layout/app-shell.tsx`) to keep `{children}` rendered inside `<div className="hidden" aria-hidden="true">` during `isPending || !session?.user` so Next.js 16 Cache Components never drops dashboard segments (`/teams`) during prerendering (`8e77865`).
+
+### Additional Conventions & Gotchas
+- **Next.js 16 `cacheComponents` & Auth Guards in Layouts:** Never return early from a layout shell without rendering `{children}` (even while session state `isPending` is true), or Next.js raises `Next.js could not validate that a segment in your UI has instant navigation` (`instant-unrendered-segment`). Render `{children}` inside a visually hidden container until auth resolves.
+- **Next Up:** Run `pnpm db:migrate`, configure `RESEND_API_KEY` / `RESEND_FROM_EMAIL`, and merge `feat/coach-email-messaging` into `main` when ready. All planned slices (`001`–`009`) are `Completed`.
