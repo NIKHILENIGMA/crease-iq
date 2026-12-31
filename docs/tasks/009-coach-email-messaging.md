@@ -30,7 +30,7 @@ A Coach-only one-way (`no-reply`) email messaging workflow powered by Resend:
 |---|---|---|---|
 | `TASK-01` | Schema & Contracts | `team_email_logs` Table (`src/db/schema/teams.ts`) + Migration + Zod Schemas | `COMPLETED` |
 | `TASK-02` | Service & API | `email.service.ts` (Resend + Opt-Out Filter + Log) & `/emails` Route | `COMPLETED` |
-| `TASK-03` | Client State | `api-client.ts` Helpers & `src/hooks/use-team-emails.ts` | `TO_DO` |
+| `TASK-03` | Client State | `api-client.ts` Helpers & `src/hooks/use-team-emails.ts` | `COMPLETED` |
 | `TASK-04` | UI Views | Messaging Composer + Recipient Picker Dialog + Sent History & Quick-Message in Roster | `TO_DO` |
 | `TASK-05` | Verification | Unit Tests (`tests/team-emails.test.ts`), `typecheck`, `lint`, `build` | `TO_DO` |
 
@@ -61,7 +61,7 @@ A Coach-only one-way (`no-reply`) email messaging workflow powered by Resend:
   - `src/hooks/use-team-emails.ts`
 - **Goal:** Add `fetchTeamEmailLogs` / `sendTeamEmail` and React Query hooks.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-04` [UI Views]: Messaging Section, Recipient Dialog & Roster Quick-Message
 - **Spec Ref:** [`docs/BRAND_DESIGN.md`](../BRAND_DESIGN.md)

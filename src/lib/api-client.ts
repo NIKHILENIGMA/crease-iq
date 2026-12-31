@@ -10,6 +10,11 @@ import type {
   AnalyticsTrendsDto,
   AnalyticsTrendsQuery,
 } from '@/lib/validators/analytics';
+import type {
+  ListTeamEmailLogsResponseDto,
+  SendTeamEmailInput,
+  SendTeamEmailResponseDto,
+} from '@/lib/validators/emails';
 import type { CreateEventInput, TeamEventDto, UpdateEventInput } from '@/lib/validators/events';
 import type {
   CreateMatchInput,
@@ -254,5 +259,21 @@ export function deleteTeamEventRequest(
 ): Promise<{ deleted: true }> {
   return apiFetch<{ deleted: true }>(`/api/v1/teams/${teamId}/events/${eventId}`, {
     method: 'DELETE',
+  });
+}
+
+export function fetchTeamEmailLogs(teamId: string): Promise<ListTeamEmailLogsResponseDto> {
+  return apiFetch<ListTeamEmailLogsResponseDto>(`/api/v1/teams/${teamId}/emails`, {
+    cache: 'no-store',
+  });
+}
+
+export function sendTeamEmail(
+  teamId: string,
+  input: SendTeamEmailInput,
+): Promise<SendTeamEmailResponseDto> {
+  return apiFetch<SendTeamEmailResponseDto>(`/api/v1/teams/${teamId}/emails`, {
+    method: 'POST',
+    body: JSON.stringify(input),
   });
 }
