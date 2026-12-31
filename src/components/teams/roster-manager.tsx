@@ -1,8 +1,9 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Check, Copy, Link2, RefreshCw, Search, Shield, UserMinus } from 'lucide-react';
+import { Check, Copy, Link2, Mail, RefreshCw, Search, Shield, UserMinus } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { TeamMessagingPanel } from '@/components/teams/team-messaging-panel';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -60,6 +61,7 @@ export function RosterManager({ teamId }: { teamId: string }) {
   });
 
   const [kickTarget, setKickTarget] = useState<{ memberId: string; name: string } | null>(null);
+  const [messageTarget, setMessageTarget] = useState<{ userId: string; name: string } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [inviteUrl, setInviteUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -319,19 +321,36 @@ export function RosterManager({ teamId }: { teamId: string }) {
                     ) : null}
 
                     {isCoach && member && member.userId !== session?.user?.id ? (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                        aria-label={`Remove ${player.displayName} from squad`}
-                        disabled={kickMutation.isPending}
-                        onClick={() =>
-                          setKickTarget({ memberId: member.memberId, name: player.displayName })
-                        }
-                      >
-                        <UserMinus className="h-4 w-4" />
-                      </Button>
+                      <>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-muted-foreground hover:text-primary"
+                          aria-label={`Message ${player.displayName}`}
+                          onClick={() =>
+                            setMessageTarget({
+                              userId: member.userId,
+                              name: player.displayName,
+                            })
+                          }
+                        >
+                          <Mail className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                          aria-label={`Remove ${player.displayName} from squad`}
+                          disabled={kickMutation.isPending}
+                          onClick={() =>
+                            setKickTarget({ memberId: member.memberId, name: player.displayName })
+                          }
+                        >
+                          <UserMinus className="h-4 w-4" />
+                        </Button>
+                      </>
                     ) : null}
                   </div>
                 </div>
@@ -340,6 +359,15 @@ export function RosterManager({ teamId }: { teamId: string }) {
           </div>
         )}
       </Card>
+
+      {isCoach ? (
+        <TeamMessagingPanel
+          teamId={teamId}
+          members={data.members}
+          preselectedRecipient={messageTarget}
+          onClearPreselected={() => setMessageTarget(null)}
+        />
+      ) : null}
 
       <Dialog open={kickTarget !== null} onOpenChange={(open) => !open && setKickTarget(null)}>
         <DialogContent>

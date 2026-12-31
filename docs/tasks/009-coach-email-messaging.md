@@ -31,7 +31,7 @@ A Coach-only one-way (`no-reply`) email messaging workflow powered by Resend:
 | `TASK-01` | Schema & Contracts | `team_email_logs` Table (`src/db/schema/teams.ts`) + Migration + Zod Schemas | `COMPLETED` |
 | `TASK-02` | Service & API | `email.service.ts` (Resend + Opt-Out Filter + Log) & `/emails` Route | `COMPLETED` |
 | `TASK-03` | Client State | `api-client.ts` Helpers & `src/hooks/use-team-emails.ts` | `COMPLETED` |
-| `TASK-04` | UI Views | Messaging Composer + Recipient Picker Dialog + Sent History & Quick-Message in Roster | `TO_DO` |
+| `TASK-04` | UI Views | Messaging Composer + Recipient Picker Dialog + Sent History & Quick-Message in Roster | `COMPLETED` |
 | `TASK-05` | Verification | Unit Tests (`tests/team-emails.test.ts`), `typecheck`, `lint`, `build` | `TO_DO` |
 
 ---
@@ -70,7 +70,7 @@ A Coach-only one-way (`no-reply`) email messaging workflow powered by Resend:
   - `src/components/teams/roster-manager.tsx`
 - **Goal:** Add dedicated Coach-only **Team Messaging** section (Subject + Message + Select All / Pick Players dialog + Sent History list) and quick **Message** button on each roster player card.
 - **Verification Command:** `pnpm typecheck && pnpm lint && pnpm build`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-05` [Verification]: Email Messaging Unit Tests & Full Suite Check
 - **Spec Ref:** [`docs/rules/testing-integrity.md`](../rules/testing-integrity.md)
