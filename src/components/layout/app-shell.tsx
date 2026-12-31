@@ -439,9 +439,14 @@ export function SharedAppShell({ children }: { children: ReactNode }) {
 
   if (isPending || !session?.user) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">
-        {isPending ? 'Loading workspace...' : 'Redirecting to sign in...'}
-      </div>
+      <>
+        <div className="flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">
+          {isPending ? 'Loading workspace...' : 'Redirecting to sign in...'}
+        </div>
+        <div className="hidden" aria-hidden="true">
+          {children}
+        </div>
+      </>
     );
   }
 
