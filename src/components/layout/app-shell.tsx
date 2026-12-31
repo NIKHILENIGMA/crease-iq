@@ -102,6 +102,8 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       router.push(`/teams/${teamId}/events`);
     } else if (pathname.includes('/roster')) {
       router.push(`/teams/${teamId}/roster`);
+    } else if (pathname.includes('/settings')) {
+      router.push(`/teams/${teamId}/settings`);
     } else if (pathname.includes('/matches/new')) {
       router.push(`/teams/${teamId}/matches/new`);
     } else if (pathname.includes('/matches')) {

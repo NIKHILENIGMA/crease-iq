@@ -9,6 +9,11 @@
 - **Request:** `{ "name": "Mumbai Strikers", "logoUrl"?: "https://res.cloudinary.com/..." }`
 - **Response (`201`):** `{ "data": { "teamId": "uuid", "name": "...", "role": "coach" } }`
 
+### `PATCH /api/v1/teams/:teamId`
+- **Role:** `coach`
+- **Request:** `{ "name"?: "Mumbai Strikers", "logoUrl"?: "https://res.cloudinary.com/..." | null }` (at least one field required)
+- **Response (`200`):** `{ "data": { "teamId": "uuid", "name": "...", "slug": "...", "logoUrl": "..." | null, "role": "coach" } }`
+
 ### `POST /api/v1/teams/:teamId/players`
 - **Role:** `coach`
 - **Request:** `{ "displayName": "Rahul Sharma", "jerseyNumber"?: 18, "battingStyle"?: "RHB", "bowlingStyle"?: "RAM" }`

@@ -13,6 +13,21 @@ export const createTeamSchema = z.object({
 });
 export type CreateTeamInput = z.infer<typeof createTeamSchema>;
 
+export const updateTeamSchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(2, 'Team name must be at least 2 characters')
+      .max(80, 'Team name must be at most 80 characters')
+      .optional(),
+    logoUrl: z.url('Logo URL must be a valid URL').nullable().optional(),
+  })
+  .refine((data) => data.name !== undefined || data.logoUrl !== undefined, {
+    message: 'At least one field (name or logoUrl) must be provided',
+  });
+export type UpdateTeamInput = z.infer<typeof updateTeamSchema>;
+
 export const inviteTypeSchema = z.enum(['team_join']);
 export type InviteType = z.infer<typeof inviteTypeSchema>;
 

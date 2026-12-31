@@ -10,6 +10,7 @@ import type {
   TeamMemberDto,
   TeamRole,
   TeamSummaryDto,
+  UpdateTeamInput,
 } from '@/lib/validators/teams';
 
 function toSlug(name: string): string {
@@ -298,5 +299,58 @@ export async function generateCloudinaryLogoSignature(
     cloudName,
     apiKey,
     folder,
+  };
+}
+
+export async function updateTeamDetails(
+  teamId: string,
+  callerUserId: string,
+  input: UpdateTeamInput,
+): Promise<TeamSummaryDto> {
+  await requireTeamRole(teamId, callerUserId, ['coach']);
+
+  const existing = await db
+    .select({
+      id: organization.id,
+      name: organization.name,
+      slug: organization.slug,
+      logo: organization.logo,
+    })
+    .from(organization)
+    .where(eq(organization.id, teamId))
+    .limit(1);
+
+  const team = existing[0];
+  if (!team) {
+    throw new AppError('NOT_FOUND', 'Team not found', 404);
+  }
+
+  const nextName = input.name ?? team.name;
+  const nextLogo = input.logoUrl !== undefined ? input.logoUrl : team.logo;
+
+  const [updated] = await db
+    .update(organization)
+    .set({
+      name: nextName,
+      logo: nextLogo,
+    })
+    .where(eq(organization.id, teamId))
+    .returning({
+      teamId: organization.id,
+      name: organization.name,
+      slug: organization.slug,
+      logoUrl: organization.logo,
+    });
+
+  if (!updated) {
+    throw new AppError('NOT_FOUND', 'Team not found', 404);
+  }
+
+  return {
+    teamId: updated.teamId,
+    name: updated.name,
+    slug: updated.slug,
+    logoUrl: updated.logoUrl,
+    role: 'coach',
   };
 }

@@ -420,6 +420,11 @@ export default function TeamsPage() {
                           Create Join Link
                         </DropdownMenuItem>
                       ) : null}
+                      {team.role === 'coach' ? (
+                        <DropdownMenuItem render={<Link href={`/teams/${team.teamId}/settings`} />}>
+                          Team Settings
+                        </DropdownMenuItem>
+                      ) : null}
                       <DropdownMenuItem render={<Link href={`/teams/${team.teamId}/analytics`} />}>
                         Analytics
                       </DropdownMenuItem>

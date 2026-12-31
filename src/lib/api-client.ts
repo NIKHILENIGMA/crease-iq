@@ -31,7 +31,12 @@ import type {
   UpdateLastDeliveryInput,
 } from '@/lib/validators/scoring';
 import type { ProfileSettingsDto, UpdateProfileSettingsInput } from '@/lib/validators/settings';
-import type { CloudinarySignatureDto, TeamRole } from '@/lib/validators/teams';
+import type {
+  CloudinarySignatureDto,
+  TeamRole,
+  TeamSummaryDto,
+  UpdateTeamInput,
+} from '@/lib/validators/teams';
 
 export class ApiClientError extends Error {
   readonly code: ApiErrorCode;
@@ -274,6 +279,13 @@ export function sendTeamEmail(
 ): Promise<SendTeamEmailResponseDto> {
   return apiFetch<SendTeamEmailResponseDto>(`/api/v1/teams/${teamId}/emails`, {
     method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export function updateTeamRequest(teamId: string, input: UpdateTeamInput): Promise<TeamSummaryDto> {
+  return apiFetch<TeamSummaryDto>(`/api/v1/teams/${teamId}`, {
+    method: 'PATCH',
     body: JSON.stringify(input),
   });
 }

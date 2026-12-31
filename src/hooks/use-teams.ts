@@ -8,7 +8,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { createElement, type ReactNode, useState } from 'react';
-import { apiFetch } from '@/lib/api-client';
+import { apiFetch, updateTeamRequest } from '@/lib/api-client';
 import type {
   CloudinarySignatureDto,
   CreatedInviteDto,
@@ -19,6 +19,7 @@ import type {
   TeamMemberDto,
   TeamRole,
   TeamSummaryDto,
+  UpdateTeamInput,
 } from '@/lib/validators/teams';
 
 export const teamKeys = {
@@ -125,5 +126,15 @@ export function useLogoSignatureMutation() {
         method: 'POST',
         body: JSON.stringify(input),
       }),
+  });
+}
+
+export function useUpdateTeamMutation(teamId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: UpdateTeamInput) => updateTeamRequest(teamId, input),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: teamKeys.all });
+    },
   });
 }
