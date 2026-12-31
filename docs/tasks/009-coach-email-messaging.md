@@ -4,8 +4,9 @@
 
 - **Feature ID:** `FEAT-11`
 - **Phase / Priority:** `Phase 1.5: Pre-Launch Polish / P0`
-- **Status:** `In Progress`
+- **Status:** `Completed`
 - **Started:** 2026-12-30
+- **Completed:** 2026-12-31
 - **Derived From:** [`docs/PRD.md`](../PRD.md), [`docs/SCHEMA_MODEL.md`](../SCHEMA_MODEL.md)
 
 ---
@@ -32,7 +33,7 @@ A Coach-only one-way (`no-reply`) email messaging workflow powered by Resend:
 | `TASK-02` | Service & API | `email.service.ts` (Resend + Opt-Out Filter + Log) & `/emails` Route | `COMPLETED` |
 | `TASK-03` | Client State | `api-client.ts` Helpers & `src/hooks/use-team-emails.ts` | `COMPLETED` |
 | `TASK-04` | UI Views | Messaging Composer + Recipient Picker Dialog + Sent History & Quick-Message in Roster | `COMPLETED` |
-| `TASK-05` | Verification | Unit Tests (`tests/team-emails.test.ts`), `typecheck`, `lint`, `build` | `TO_DO` |
+| `TASK-05` | Verification | Unit Tests (`tests/team-emails.test.ts`), `typecheck`, `lint`, `build` | `COMPLETED` |
 
 ---
 
@@ -78,4 +79,17 @@ A Coach-only one-way (`no-reply`) email messaging workflow powered by Resend:
   - `tests/team-emails.test.ts`
 - **Goal:** Verify Coach-only RBAC, `emailNotificationsEnabled` opt-out filtering, and `team_email_logs` persistence (with Resend mocked).
 - **Verification Command:** `pnpm typecheck && pnpm lint && pnpm test && pnpm build`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
+
+---
+
+## 6. Where We Ended & Continuity Notes
+- **Branch:** `feat/coach-email-messaging`
+- **Implemented:**
+  - `src/db/schema/teams.ts` + `src/db/migrations/0007_add_team_email_logs.sql`: `team_email_logs` table with `recipient_count >= 0` check and `(team_id, created_at DESC)` index.
+  - `src/lib/validators/emails.ts`: `sendTeamEmailSchema` and DTO contracts.
+  - `src/lib/services/email.service.ts` + `src/app/api/v1/teams/[teamId]/emails/route.ts`: Coach-only `listTeamEmailLogs` and `sendTeamEmail` (Resend one-way `no-reply` with `emailNotificationsEnabled` opt-out filtering).
+  - `src/lib/api-client.ts` + `src/hooks/use-team-emails.ts`: Typed fetchers and React Query hooks.
+  - `src/components/teams/team-messaging-panel.tsx` + `src/components/teams/roster-manager.tsx`: Coach-only Team Messaging composer, recipient picker dialog, sent history, and quick-message button on roster cards.
+  - `tests/team-emails.test.ts`: 5 Vitest unit tests (51/51 total passing across 9 suites).
+- **Operational Note:** Run `pnpm db:migrate` locally/production to apply `0007_add_team_email_logs.sql` and ensure `RESEND_API_KEY` / `RESEND_FROM_EMAIL` are configured before sending live emails.
