@@ -1,10 +1,11 @@
 'use client';
 
+import { Megaphone } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { Suspense } from 'react';
+import { Suspense, useState } from 'react';
 import { RosterManager } from '@/components/teams/roster-manager';
-import { buttonVariants } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTeamRosterQuery } from '@/hooks/use-teams';
 
@@ -12,6 +13,7 @@ function TeamRosterInner() {
   const params = useParams<{ teamId: string }>();
   const teamId = params?.teamId ?? '';
   const { data: roster } = useTeamRosterQuery(teamId);
+  const [announcementOpen, setAnnouncementOpen] = useState(false);
 
   return (
     <>
@@ -33,12 +35,17 @@ function TeamRosterInner() {
         </div>
 
         <div className="flex items-center gap-2">
-          <Link
-            href={`/teams/${teamId}/matches`}
-            className={buttonVariants({ variant: 'outline', size: 'sm' })}
-          >
-            Matches
-          </Link>
+          {roster?.role === 'coach' ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setAnnouncementOpen(true)}
+            >
+              <Megaphone className="mr-1.5 h-3.5 w-3.5" />
+              Announcement
+            </Button>
+          ) : null}
           {roster?.role === 'coach' ? (
             <Link href={`/teams/${teamId}/matches/new`} className={buttonVariants({ size: 'sm' })}>
               Create Match
@@ -47,7 +54,11 @@ function TeamRosterInner() {
         </div>
       </div>
 
-      <RosterManager teamId={teamId} />
+      <RosterManager
+        teamId={teamId}
+        messagingOpen={announcementOpen}
+        onMessagingOpenChange={setAnnouncementOpen}
+      />
     </>
   );
 }

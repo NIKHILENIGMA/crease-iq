@@ -47,7 +47,15 @@ function getInitials(name: string): string {
   return `${parts[0][0] ?? ''}${parts[parts.length - 1][0] ?? ''}`.toUpperCase();
 }
 
-export function RosterManager({ teamId }: { teamId: string }) {
+export function RosterManager({
+  teamId,
+  messagingOpen = false,
+  onMessagingOpenChange,
+}: {
+  teamId: string;
+  messagingOpen?: boolean;
+  onMessagingOpenChange?: (open: boolean) => void;
+}) {
   const { data: session } = useSession();
   const queryClient = useQueryClient();
   const { data, isLoading, isError, error, refetch } = useTeamRosterQuery(teamId);
@@ -328,12 +336,13 @@ export function RosterManager({ teamId }: { teamId: string }) {
                           size="icon"
                           className="h-8 w-8 text-muted-foreground hover:text-primary"
                           aria-label={`Message ${player.displayName}`}
-                          onClick={() =>
+                          onClick={() => {
                             setMessageTarget({
                               userId: member.userId,
                               name: player.displayName,
-                            })
-                          }
+                            });
+                            onMessagingOpenChange?.(true);
+                          }}
                         >
                           <Mail className="h-4 w-4" />
                         </Button>
@@ -364,6 +373,8 @@ export function RosterManager({ teamId }: { teamId: string }) {
         <TeamMessagingPanel
           teamId={teamId}
           members={data.members}
+          open={messagingOpen}
+          onOpenChange={(open) => onMessagingOpenChange?.(open)}
           preselectedRecipient={messageTarget}
           onClearPreselected={() => setMessageTarget(null)}
         />
