@@ -27,18 +27,9 @@ import {
 } from '@/hooks/use-teams';
 import { ApiClientError, kickTeamMemberRequest } from '@/lib/api-client';
 import { useSession } from '@/lib/auth-client';
-import type { PlayerProfileDto, TeamMemberDto, TeamRole } from '@/lib/validators/teams';
+import { getPlayerSpecialty, type TeamMemberDto, type TeamRole } from '@/lib/validators/teams';
 
-type SpecialtyFilter = 'all' | 'batsman' | 'bowler' | 'all-rounder' | 'scorer';
-
-function getPlayerSpecialty(player: PlayerProfileDto): string {
-  const hasBat = Boolean(player.battingStyle?.trim());
-  const hasBowl = Boolean(player.bowlingStyle?.trim());
-  if (hasBat && hasBowl) return 'All-Rounder';
-  if (hasBat) return 'Batsman';
-  if (hasBowl) return 'Bowler';
-  return 'Squad Player';
-}
+type SpecialtyFilter = 'all' | 'batsman' | 'bowler' | 'all-rounder' | 'wicketkeeper' | 'scorer';
 
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/);
@@ -241,6 +232,7 @@ export function RosterManager({
             <TabsTrigger value="batsman">Batters</TabsTrigger>
             <TabsTrigger value="bowler">Bowlers</TabsTrigger>
             <TabsTrigger value="all-rounder">All-Rounders</TabsTrigger>
+            <TabsTrigger value="wicketkeeper">Wicketkeepers</TabsTrigger>
             <TabsTrigger value="scorer">Scorers</TabsTrigger>
           </TabsList>
         </Tabs>

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { PlayingRole } from '@/lib/validators/settings';
 
 export const teamRoleSchema = z.enum(['coach', 'scorer', 'player']);
 export type TeamRole = z.infer<typeof teamRoleSchema>;
@@ -78,9 +79,36 @@ export interface PlayerProfileDto {
   email: string | null;
   imageUrl: string | null;
   jerseyNumber: number | null;
+  playingRole: PlayingRole | null;
   battingStyle: string | null;
   bowlingStyle: string | null;
   isActive: boolean;
+}
+
+const PLAYING_ROLE_LABELS: Record<PlayingRole, string> = {
+  batsman: 'Batsman',
+  bowler: 'Bowler',
+  all_rounder: 'All-Rounder',
+  wicketkeeper: 'Wicketkeeper',
+};
+
+/**
+ * Resolves a player's display specialty from their explicit playingRole first,
+ * falling back to batting/bowling styles only when playingRole is unset.
+ */
+export function getPlayerSpecialty(
+  player: Pick<PlayerProfileDto, 'playingRole' | 'battingStyle' | 'bowlingStyle'>,
+  fallback = 'Squad Player',
+): string {
+  if (player.playingRole) {
+    return PLAYING_ROLE_LABELS[player.playingRole];
+  }
+  const hasBat = Boolean(player.battingStyle?.trim());
+  const hasBowl = Boolean(player.bowlingStyle?.trim());
+  if (hasBat && hasBowl) return 'All-Rounder';
+  if (hasBat) return 'Batsman';
+  if (hasBowl) return 'Bowler';
+  return fallback;
 }
 
 export interface TeamMemberDto {

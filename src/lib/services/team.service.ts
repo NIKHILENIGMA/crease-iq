@@ -195,6 +195,7 @@ export async function getTeamRoster(
       email: user.email,
       imageUrl: user.image,
       jerseyNumber: playerProfiles.jerseyNumber,
+      playingRole: playerProfiles.playingRole,
       battingStyle: playerProfiles.battingStyle,
       bowlingStyle: playerProfiles.bowlingStyle,
       isActive: playerProfiles.isActive,

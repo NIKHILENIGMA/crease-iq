@@ -31,7 +31,7 @@ import { useTeamRosterQuery, useTeamsQuery } from '@/hooks/use-teams';
 import { ApiClientError } from '@/lib/api-client';
 import { cn } from '@/lib/utils';
 import type { MatchType } from '@/lib/validators/matches';
-import type { PlayerProfileDto } from '@/lib/validators/teams';
+import { getPlayerSpecialty } from '@/lib/validators/teams';
 
 const OVERS_PRESETS = [5, 10, 20] as const;
 
@@ -39,15 +39,6 @@ type SpecialtyFilter = 'all' | 'batsman' | 'bowler' | 'all-rounder';
 
 function todayDateString(): string {
   return new Date().toISOString().slice(0, 10);
-}
-
-function getPlayerSpecialty(player: PlayerProfileDto): string {
-  const hasBat = Boolean(player.battingStyle?.trim());
-  const hasBowl = Boolean(player.bowlingStyle?.trim());
-  if (hasBat && hasBowl) return 'All-Rounder';
-  if (hasBat) return 'Batsman';
-  if (hasBowl) return 'Bowler';
-  return 'Player';
 }
 
 function getInitials(name: string): string {
