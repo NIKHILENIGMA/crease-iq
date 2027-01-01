@@ -17,14 +17,46 @@ const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
 });
 
+function resolveMetadataBase(): URL {
+  const candidate =
+    process.env.NEXT_PUBLIC_APP_URL ??
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : undefined) ??
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined) ??
+    'http://localhost:3000';
+
+  try {
+    return new URL(candidate);
+  } catch {
+    return new URL('http://localhost:3000');
+  }
+}
+
+const SITE_TITLE = 'Creaze — Cricket Performance Tracker & Live Scorer';
+const SITE_DESCRIPTION =
+  'Mobile-first live ball-by-ball cricket scorer, matchday scoreboard, and role-restricted coaching analytics.';
+
 export const metadata: Metadata = {
-  title: 'Creaze — Cricket Performance Tracker & Live Scorer',
-  description:
-    'Mobile-first live ball-by-ball cricket scorer, matchday scoreboard, and role-restricted coaching analytics.',
+  metadataBase: resolveMetadataBase(),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
   manifest: '/manifest.webmanifest',
   icons: {
     icon: '/brand/icon-192.svg',
     apple: '/brand/icon-512.svg',
+  },
+  openGraph: {
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    url: '/',
+    siteName: 'Creaze',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
   },
 };
 
