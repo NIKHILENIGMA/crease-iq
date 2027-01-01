@@ -171,3 +171,6 @@
 | `005` | `FEAT-03` | `Mobile Live Ball-by-Ball Scorer (/teams/[teamId]/matches/[matchId]/score)` | `ff8bdb1a774e4f57acbcac8050173504` | [`docs/UI_SPEC/005-live-scorer.md`](./UI_SPEC/005-live-scorer.md) | `🟢 APPROVED` |
 | `006` | `FEAT-04` | `Live Match Scoreboard & Scorecard (/teams/[teamId]/matches/[matchId])` | `a8550adb75b4c3aaf6a7ae521645387` | [`docs/UI_SPEC/006-live-scoreboard.md`](./UI_SPEC/006-live-scoreboard.md) | `🟢 APPROVED` |
 | `007` | `FEAT-05` | `Cricket Analytics Dashboard (/teams/[teamId]/analytics)` | `35b8f1b1d8a54ec983bf36f2ace7ab63` | [`docs/UI_SPEC/007-analytics-dashboard.md`](./UI_SPEC/007-analytics-dashboard.md) | `🟢 APPROVED` |
+| `008` | `PUBLIC` | `Home / Landing Page (/)` | `1c2490791c724f00a3932575a2129397` | [`docs/UI_SPEC/008-home-landing.md`](./UI_SPEC/008-home-landing.md) | `🟢 APPROVED` |
+| `009` | `FEAT-01` | `Login Page (/login)` | `e0a4b5bad4f24c74a82d33b96b1c9c54` | [`docs/UI_SPEC/009-auth-login.md`](./UI_SPEC/009-auth-login.md) | `🟢 APPROVED` |
+| `010` | `FEAT-01` | `Signup Page (/signup)` | `a6b0822f770c4329bede192f38dee57a` | [`docs/UI_SPEC/010-auth-signup.md`](./UI_SPEC/010-auth-signup.md) | `🟢 APPROVED` |
