@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { DatePicker } from '@/components/ui/date-picker';
 import { useCreateMatch } from '@/hooks/use-matches';
 import { useTeamRosterQuery } from '@/hooks/use-teams';
 import { ApiClientError } from '@/lib/api-client';
@@ -200,13 +201,12 @@ export function MatchSetupForm({ teamId }: { teamId: string }) {
             <label htmlFor="match-date" className="block text-sm font-medium">
               Match date
             </label>
-            <input
+            <DatePicker
               id="match-date"
-              type="date"
-              required
               value={matchDate}
-              onChange={(e) => setMatchDate(e.target.value)}
-              className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm"
+              onChange={setMatchDate}
+              placeholder="Select match date"
+              className="mt-1"
             />
           </div>
         </div>

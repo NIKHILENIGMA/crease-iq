@@ -18,7 +18,7 @@ import { RunRateWormChart } from '@/components/analytics/run-rate-worm-chart';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
+import { DatePicker } from '@/components/ui/date-picker';
 import { Label } from '@/components/ui/label';
 import {
   Select,
@@ -250,14 +250,15 @@ export function AnalyticsDashboard({ teamId }: { teamId: string }) {
               <Label htmlFor="analytics-from-date" className="text-xs text-muted-foreground">
                 From Date
               </Label>
-              <Input
+              <DatePicker
                 id="analytics-from-date"
-                type="date"
                 value={from}
-                onChange={(e) => {
+                onChange={(next) => {
                   setActivePreset('custom');
-                  setFrom(e.target.value);
+                  setFrom(next);
                 }}
+                placeholder="Start date"
+                allowClear
                 className="bg-background"
               />
             </div>
@@ -266,14 +267,15 @@ export function AnalyticsDashboard({ teamId }: { teamId: string }) {
               <Label htmlFor="analytics-to-date" className="text-xs text-muted-foreground">
                 To Date
               </Label>
-              <Input
+              <DatePicker
                 id="analytics-to-date"
-                type="date"
                 value={to}
-                onChange={(e) => {
+                onChange={(next) => {
                   setActivePreset('custom');
-                  setTo(e.target.value);
+                  setTo(next);
                 }}
+                placeholder="End date"
+                allowClear
                 className="bg-background"
               />
             </div>

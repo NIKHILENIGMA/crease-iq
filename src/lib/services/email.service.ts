@@ -39,11 +39,11 @@ function buildEmailHtml(teamName: string, subject: string, body: string): string
 
   return [
     '<div style="font-family: Inter, Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #18181b;">',
-    `  <p style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #e11d48; font-weight: 600; margin-bottom: 8px;">${safeTeam} · CreaseIQ</p>`,
+    `  <p style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #e11d48; font-weight: 600; margin-bottom: 8px;">${safeTeam} · Creaze</p>`,
     `  <h2 style="font-size: 20px; margin: 0 0 16px;">${safeSubject}</h2>`,
     `  <div style="font-size: 15px; line-height: 1.6; color: #27272a; margin-bottom: 24px;">${safeBody}</div>`,
     '  <hr style="border: none; border-top: 1px solid #e4e4e7; margin: 24px 0 12px;" />',
-    '  <p style="font-size: 12px; color: #71717a; margin: 0;">This is a one-way team announcement sent via CreaseIQ. Please do not reply to this email.</p>',
+    '  <p style="font-size: 12px; color: #71717a; margin: 0;">This is a one-way team announcement sent via Creaze. Please do not reply to this email.</p>',
     '</div>',
   ].join('\n');
 }
@@ -113,7 +113,7 @@ export async function sendTeamEmail(
 
   if (recipientEmails.length > 0) {
     const resendApiKey = process.env.RESEND_API_KEY;
-    const resendFromEmail = process.env.RESEND_FROM_EMAIL ?? 'noreply@creaseiq.app';
+    const resendFromEmail = process.env.RESEND_FROM_EMAIL ?? 'noreply@creaze.app';
 
     if (!resendApiKey) {
       throw new AppError(
@@ -129,7 +129,7 @@ export async function sendTeamEmail(
       to: recipientEmails.length === 1 ? recipientEmails : resendFromEmail,
       bcc: recipientEmails.length > 1 ? recipientEmails : undefined,
       subject: `[${team.name}] ${input.subject}`,
-      text: `${input.body}\n\n---\nThis is a one-way team announcement sent via CreaseIQ. Please do not reply.`,
+      text: `${input.body}\n\n---\nThis is a one-way team announcement sent via Creaze. Please do not reply.`,
       html: buildEmailHtml(team.name, input.subject, input.body),
     });
 

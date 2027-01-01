@@ -42,6 +42,13 @@ const BOWLING_STYLES = [
   'Left-arm wrist-spin',
 ] as const;
 
+function splitFullName(fullName: string): { firstName: string; lastName: string } {
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return { firstName: '', lastName: '' };
+  if (parts.length === 1) return { firstName: parts[0], lastName: '' };
+  return { firstName: parts[0], lastName: parts.slice(1).join(' ') };
+}
+
 function getInitials(name: string | undefined): string {
   if (!name) return 'CI';
   const parts = name.trim().split(/\s+/);
@@ -54,7 +61,8 @@ export function SettingsShell() {
   const updateMutation = useUpdateProfileSettings();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const [name, setName] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
   const [image, setImage] = useState<string | null>(null);
   const [playingRole, setPlayingRole] = useState<string>('none');
   const [battingStyle, setBattingStyle] = useState<string>('none');
@@ -81,7 +89,9 @@ export function SettingsShell() {
 
   useEffect(() => {
     if (!profile) return;
-    setName(profile.name);
+    const parsed = splitFullName(profile.name);
+    setFirstName(parsed.firstName);
+    setLastName(parsed.lastName);
     setImage(profile.image);
     setPlayingRole(profile.playingRole ?? 'none');
     setBattingStyle(profile.battingStyle ?? 'none');
@@ -144,12 +154,14 @@ export function SettingsShell() {
     }
   };
 
+  const combinedName = [firstName.trim(), lastName.trim()].filter(Boolean).join(' ');
+
   const handleSaveGeneral = async (e: React.FormEvent) => {
     e.preventDefault();
     setProfileFeedback(null);
     setSavingSection('general');
     try {
-      await updateMutation.mutateAsync({ name: name.trim() });
+      await updateMutation.mutateAsync({ name: combinedName });
       setProfileFeedback({ type: 'success', message: 'General profile saved.' });
     } catch (err) {
       setProfileFeedback({
@@ -316,9 +328,9 @@ export function SettingsShell() {
         <CardContent className="space-y-6">
           <div className="flex flex-wrap items-center gap-4">
             <Avatar className="h-16 w-16 border border-border">
-              {image ? <AvatarImage src={image} alt={name || profile.name} /> : null}
+              {image ? <AvatarImage src={image} alt={combinedName || profile.name} /> : null}
               <AvatarFallback className="bg-primary/10 font-heading text-lg font-bold text-primary">
-                {getInitials(name || profile.name)}
+                {getInitials(combinedName || profile.name)}
               </AvatarFallback>
             </Avatar>
             <div className="space-y-2">
@@ -375,25 +387,34 @@ export function SettingsShell() {
           <form onSubmit={handleSaveGeneral} className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="settings-name">Full Name</Label>
+                <Label htmlFor="settings-first-name">First Name</Label>
                 <Input
-                  id="settings-name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  minLength={2}
-                  maxLength={80}
+                  id="settings-first-name"
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                  minLength={1}
+                  maxLength={40}
                   required
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="settings-email">Email Address</Label>
-                <Input id="settings-email" value={profile.email} disabled className="bg-muted/50" />
+                <Label htmlFor="settings-last-name">Last Name</Label>
+                <Input
+                  id="settings-last-name"
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                  maxLength={40}
+                />
               </div>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="settings-email">Email Address</Label>
+              <Input id="settings-email" value={profile.email} disabled className="bg-muted/50" />
             </div>
             <div className="flex justify-end">
               <Button
                 type="submit"
-                disabled={savingSection === 'general' || name.trim().length < 2}
+                disabled={savingSection === 'general' || combinedName.length < 2}
               >
                 {savingSection === 'general' ? 'Saving...' : 'Save General'}
               </Button>

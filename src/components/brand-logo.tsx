@@ -7,13 +7,13 @@ interface BrandLogoProps {
   className?: string;
 }
 
-/** Shared CreaseIQ brand mark switching between icon (mobile/tablet) and full logo (desktop). */
+/** Shared Creaze brand mark switching between icon (mobile/tablet) and full logo (desktop). */
 export function BrandLogo({ variant = 'responsive', className }: BrandLogoProps) {
   if (variant === 'icon') {
     return (
       <Image
         src="/brand/icon-192.svg"
-        alt="CreaseIQ"
+        alt="Creaze"
         width={36}
         height={36}
         priority
@@ -26,7 +26,7 @@ export function BrandLogo({ variant = 'responsive', className }: BrandLogoProps)
     return (
       <Image
         src="/brand/logo.svg"
-        alt="CreaseIQ"
+        alt="Creaze"
         width={144}
         height={36}
         priority
@@ -39,7 +39,7 @@ export function BrandLogo({ variant = 'responsive', className }: BrandLogoProps)
     <>
       <Image
         src="/brand/icon-192.svg"
-        alt="CreaseIQ"
+        alt="Creaze"
         width={36}
         height={36}
         priority
@@ -47,7 +47,7 @@ export function BrandLogo({ variant = 'responsive', className }: BrandLogoProps)
       />
       <Image
         src="/brand/logo.svg"
-        alt="CreaseIQ"
+        alt="Creaze"
         width={144}
         height={36}
         priority

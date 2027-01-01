@@ -22,7 +22,7 @@ export async function POST(request: Request) {
       }
 
       const timestamp = Math.floor(Date.now() / 1000);
-      const folder = 'creaseiq/avatars';
+      const folder = 'creaze/avatars';
       const payloadToSign = `folder=${folder}&timestamp=${timestamp}${apiSecret}`;
       const signature = createHash('sha1').update(payloadToSign).digest('hex');
 

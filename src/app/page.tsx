@@ -192,10 +192,10 @@ export default function HomePage() {
         <section className="relative overflow-hidden pb-12 pt-6 sm:pb-24 sm:pt-12">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_right,#e4e4e7_1px,transparent_1px),linear-gradient(to_bottom,#e4e4e7_1px,transparent_1px)] bg-[size:48px_48px] opacity-35 [mask-image:radial-gradient(ellipse_75%_65%_at_50%_30%,#000_55%,transparent_100%)]"
+            className="pointer-events-none absolute inset-0 z-0 bg-[linear-gradient(to_right,#e4e4e7_1px,transparent_1px),linear-gradient(to_bottom,#e4e4e7_1px,transparent_1px)] bg-[size:48px_48px] opacity-65 [mask-image:radial-gradient(ellipse_80%_70%_at_50%_30%,#000_55%,transparent_100%)]"
           />
 
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10">
+          <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10">
             {/* Left Copy */}
             <div className="min-w-0 lg:col-span-5">
               <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 shadow-xs sm:mb-5">
@@ -470,7 +470,7 @@ export default function HomePage() {
                       </Button>
                     </div>
                     <p className="mt-2 truncate font-mono text-xs text-muted-foreground">
-                      https://creaseiq.app/join/mumbai-strikers?token=8492
+                      https://creaze.app/join/mumbai-strikers?token=8492
                     </p>
                   </div>
 

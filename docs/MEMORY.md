@@ -214,3 +214,23 @@
 ### Additional Conventions & Gotchas
 - **Next.js 16 `cacheComponents` & Auth Guards in Layouts:** Never return early from a layout shell without rendering `{children}` (even while session state `isPending` is true), or Next.js raises `Next.js could not validate that a segment in your UI has instant navigation` (`instant-unrendered-segment`). Render `{children}` inside a visually hidden container until auth resolves.
 - **Next Up:** Run `pnpm db:migrate`, configure `RESEND_API_KEY` / `RESEND_FROM_EMAIL`, and merge `feat/coach-email-messaging` into `main` when ready. All planned slices (`001`–`009`) are `Completed`.
+
+---
+
+## 2027-01-01 — Home/Auth Redesign, Creaze Rebrand, Team Venues & DatePicker (`feat/tweaks`)
+
+### Completed
+- **Stitch UI Specs & Home / Auth Redesign (`eca5830`):**
+  - Designed and approved Screens `008` (`/`, `docs/UI_SPEC/008-home-landing.md`), `009` (`/login`, `docs/UI_SPEC/009-auth-login.md`), and `010` (`/signup`, `docs/UI_SPEC/010-auth-signup.md`) on Google Stitch (`projects/1317096067039505184`) and registered them in `docs/BRAND_DESIGN.md`.
+  - Redesigned `/` (`src/app/page.tsx`) with a transparent navbar, editorial hero with 1px hairline grid and 3D-tilted live scoreboard card, Invitation Glimpse (`CRIQ-8492`), Platform Architecture Bento Grid, Coach Analytics Glimpse, dark `#18181B` CTA banner, and mobile responsiveness (`min-w-0` / `overflow-x-hidden`).
+  - Redesigned `/login` and `/signup` around a shared 50/50 split-screen shell (`src/components/auth/auth-split-shell.tsx`).
+- **Brand Assets, Auth Validation & Workspace Loader (`9eeeb2e` + follow-ups):**
+  - Added `public/brand/logo.svg`, `icon-192.svg`, `icon-512.svg`, updated `public/manifest.webmanifest` & `src/app/layout.tsx` icons, and created `<BrandLogo />` (`src/components/brand-logo.tsx`) switching between icon (`< 1024px`) and full logo (`>= 1024px`).
+  - Rebranded user-facing strings, email templates (`src/lib/services/email.service.ts`, `src/lib/auth.ts`), upload folder (`creaze/avatars`), and metadata from `CreaseIQ` to **Creaze**.
+  - Added `src/lib/validators/auth.ts` (`signupSchema`, `loginSchema`, `signupPasswordSchema` excluding `^`, `(`, `)`), `src/components/auth/password-input.tsx` (eye toggle), separate First/Last name fields on `/signup`, progressive email-first reveal on `/login`, and ghost watermark icon behind the auth card.
+  - Added `<WorkspaceLoader />` (`src/components/layout/workspace-loader.tsx`) with animated Creaze icon in `src/app/(dashboard)/layout.tsx` and `src/components/layout/app-shell.tsx`.
+- **Player Name Split, Team Venues & shadcn `DatePicker`:**
+  - Split Full Name into **First Name** and **Last Name** in `src/components/settings/settings-shell.tsx`.
+  - Added team-scoped **Team Venues** persistence in `organization.metadata` (`src/lib/validators/teams.ts`, `src/lib/services/team.service.ts`, `src/components/teams/team-settings-shell.tsx`) and wired `CreateMatchWizardDialog` (`src/components/matches/create-match-wizard-dialog.tsx`) to show only saved team venues in the Venue dropdown.
+  - Installed `shadcn/ui` `calendar` and `popover` (`src/components/ui/calendar.tsx`, `src/components/ui/popover.tsx`) and created `<DatePicker />` (`src/components/ui/date-picker.tsx`) replacing native `type="date"` inputs in `create-match-wizard-dialog.tsx`, `match-setup-form.tsx`, and `analytics-dashboard.tsx`.
+  - Verified `pnpm typecheck`, `pnpm build` (`23/23` static pages generated), and `biome check` on modified files.

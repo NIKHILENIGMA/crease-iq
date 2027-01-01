@@ -7,7 +7,7 @@ import * as schema from '@/db/schema';
 import { AppError } from '@/lib/http/envelope';
 
 const resendApiKey = process.env.RESEND_API_KEY;
-const resendFromEmail = process.env.RESEND_FROM_EMAIL ?? 'noreply@creaseiq.app';
+const resendFromEmail = process.env.RESEND_FROM_EMAIL ?? 'noreply@creaze.app';
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {

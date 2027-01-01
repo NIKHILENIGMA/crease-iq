@@ -23,6 +23,57 @@ function toSlug(name: string): string {
   return `${base || 'team'}-${suffix}`;
 }
 
+function normalizeVenues(venues: readonly string[]): string[] {
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const venue of venues) {
+    const trimmed = venue.trim();
+    const key = trimmed.toLowerCase();
+    if (trimmed && !seen.has(key)) {
+      seen.add(key);
+      result.push(trimmed);
+    }
+  }
+  return result;
+}
+
+function parseTeamMetadata(raw: string | null): { venues: string[] } {
+  if (!raw) return { venues: [] };
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (
+      typeof parsed === 'object' &&
+      parsed !== null &&
+      'venues' in parsed &&
+      Array.isArray(parsed.venues)
+    ) {
+      return {
+        venues: normalizeVenues(
+          parsed.venues.filter((item): item is string => typeof item === 'string'),
+        ),
+      };
+    }
+  } catch {
+    return { venues: [] };
+  }
+  return { venues: [] };
+}
+
+function serializeTeamMetadata(raw: string | null, venues: string[]): string {
+  let base: Record<string, unknown> = {};
+  if (raw) {
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {
+        base = { ...parsed };
+      }
+    } catch {
+      base = {};
+    }
+  }
+  return JSON.stringify({ ...base, venues: normalizeVenues(venues) });
+}
+
 export function isValidTeamRole(role: string): role is TeamRole {
   return role === 'coach' || role === 'scorer' || role === 'player';
 }
@@ -97,6 +148,7 @@ export async function createTeam(userId: string, input: CreateTeamInput): Promis
     slug,
     logoUrl,
     role: 'coach',
+    venues: [],
   };
 }
 
@@ -107,6 +159,7 @@ export async function listUserTeams(userId: string): Promise<TeamSummaryDto[]> {
       name: organization.name,
       slug: organization.slug,
       logoUrl: organization.logo,
+      metadata: organization.metadata,
       role: member.role,
     })
     .from(member)
@@ -119,6 +172,7 @@ export async function listUserTeams(userId: string): Promise<TeamSummaryDto[]> {
     slug: row.slug,
     logoUrl: row.logoUrl,
     role: isValidTeamRole(row.role) ? row.role : 'player',
+    venues: parseTeamMetadata(row.metadata).venues,
   }));
 }
 
@@ -315,6 +369,7 @@ export async function updateTeamDetails(
       name: organization.name,
       slug: organization.slug,
       logo: organization.logo,
+      metadata: organization.metadata,
     })
     .from(organization)
     .where(eq(organization.id, teamId))
@@ -327,12 +382,15 @@ export async function updateTeamDetails(
 
   const nextName = input.name ?? team.name;
   const nextLogo = input.logoUrl !== undefined ? input.logoUrl : team.logo;
+  const nextMetadata =
+    input.venues !== undefined ? serializeTeamMetadata(team.metadata, input.venues) : team.metadata;
 
   const [updated] = await db
     .update(organization)
     .set({
       name: nextName,
       logo: nextLogo,
+      metadata: nextMetadata,
     })
     .where(eq(organization.id, teamId))
     .returning({
@@ -340,6 +398,7 @@ export async function updateTeamDetails(
       name: organization.name,
       slug: organization.slug,
       logoUrl: organization.logo,
+      metadata: organization.metadata,
     });
 
   if (!updated) {
@@ -352,5 +411,6 @@ export async function updateTeamDetails(
     slug: updated.slug,
     logoUrl: updated.logoUrl,
     role: 'coach',
+    venues: parseTeamMetadata(updated.metadata).venues,
   };
 }

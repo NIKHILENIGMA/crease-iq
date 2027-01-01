@@ -13,6 +13,12 @@ export const createTeamSchema = z.object({
 });
 export type CreateTeamInput = z.infer<typeof createTeamSchema>;
 
+export const venueNameSchema = z
+  .string()
+  .trim()
+  .min(2, 'Venue name must be at least 2 characters')
+  .max(80, 'Venue name must be at most 80 characters');
+
 export const updateTeamSchema = z
   .object({
     name: z
@@ -22,10 +28,14 @@ export const updateTeamSchema = z
       .max(80, 'Team name must be at most 80 characters')
       .optional(),
     logoUrl: z.url('Logo URL must be a valid URL').nullable().optional(),
+    venues: z.array(venueNameSchema).max(30, 'Maximum 30 venues allowed').optional(),
   })
-  .refine((data) => data.name !== undefined || data.logoUrl !== undefined, {
-    message: 'At least one field (name or logoUrl) must be provided',
-  });
+  .refine(
+    (data) => data.name !== undefined || data.logoUrl !== undefined || data.venues !== undefined,
+    {
+      message: 'At least one field (name, logoUrl, or venues) must be provided',
+    },
+  );
 export type UpdateTeamInput = z.infer<typeof updateTeamSchema>;
 
 export const inviteTypeSchema = z.enum(['team_join']);
@@ -57,6 +67,7 @@ export interface TeamSummaryDto {
   slug: string;
   logoUrl: string | null;
   role: TeamRole;
+  venues: string[];
 }
 
 export interface PlayerProfileDto {

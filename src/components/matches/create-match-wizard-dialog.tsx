@@ -6,6 +6,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { DatePicker } from '@/components/ui/date-picker';
 import {
   Dialog,
   DialogContent,
@@ -26,18 +27,11 @@ import {
 } from '@/components/ui/select';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useCreateMatch } from '@/hooks/use-matches';
-import { useTeamRosterQuery } from '@/hooks/use-teams';
+import { useTeamRosterQuery, useTeamsQuery } from '@/hooks/use-teams';
 import { ApiClientError } from '@/lib/api-client';
 import { cn } from '@/lib/utils';
 import type { MatchType } from '@/lib/validators/matches';
 import type { PlayerProfileDto } from '@/lib/validators/teams';
-
-const VENUE_PRESETS = [
-  'Main Club Ground',
-  'Azad Maidan Practice Turf',
-  'Academy Oval',
-  'City Stadium Pitch 1',
-];
 
 const OVERS_PRESETS = [5, 10, 20] as const;
 
@@ -73,12 +67,16 @@ export function CreateMatchWizardDialog({
   const [step, setStep] = useState<1 | 2 | 3>(1);
 
   const { data: roster } = useTeamRosterQuery(teamId);
+  const { data: teams } = useTeamsQuery();
+  const team = teams?.find((t) => t.teamId === teamId);
   const createMatch = useCreateMatch(teamId);
+
+  const venueOptions = useMemo(() => team?.venues ?? [], [team?.venues]);
 
   // Step 1: Match Details
   const [matchType, setMatchType] = useState<MatchType>('external');
   const [opponentName, setOpponentName] = useState('');
-  const [venuePreset, setVenuePreset] = useState(VENUE_PRESETS[0]);
+  const [venuePreset, setVenuePreset] = useState(venueOptions[0] ?? '');
   const [customVenueMode, setCustomVenueMode] = useState(false);
   const [customVenue, setCustomVenue] = useState('');
   const [matchDate, setMatchDate] = useState(todayDateString);
@@ -120,7 +118,7 @@ export function CreateMatchWizardDialog({
     setStep(1);
     setMatchType('external');
     setOpponentName('');
-    setVenuePreset(VENUE_PRESETS[0]);
+    setVenuePreset(venueOptions[0] ?? '');
     setCustomVenueMode(false);
     setCustomVenue('');
     setMatchDate(todayDateString());
@@ -324,31 +322,40 @@ export function CreateMatchWizardDialog({
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <Label htmlFor="wizard-venue">Venue</Label>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="h-6 gap-1 px-2 text-xs text-primary"
-                  onClick={() => setCustomVenueMode((prev) => !prev)}
-                >
-                  <Pencil className="h-3 w-3" />
-                  <span>{customVenueMode ? 'Choose preset' : 'Edit'}</span>
-                </Button>
+                {venueOptions.length > 0 ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-6 gap-1 px-2 text-xs text-primary"
+                    onClick={() => setCustomVenueMode((prev) => !prev)}
+                  >
+                    <Pencil className="h-3 w-3" />
+                    <span>{customVenueMode ? 'Choose saved' : 'Edit'}</span>
+                  </Button>
+                ) : null}
               </div>
-              {customVenueMode ? (
-                <Input
-                  id="wizard-venue"
-                  value={customVenue}
-                  onChange={(e) => setCustomVenue(e.target.value)}
-                  placeholder="Enter custom ground or venue..."
-                />
+              {customVenueMode || venueOptions.length === 0 ? (
+                <div className="space-y-1">
+                  <Input
+                    id="wizard-venue"
+                    value={customVenue}
+                    onChange={(e) => setCustomVenue(e.target.value)}
+                    placeholder="Enter ground or venue..."
+                  />
+                  {venueOptions.length === 0 ? (
+                    <p className="text-[11px] text-muted-foreground">
+                      No saved venues yet — add venues in Team Settings to pick from a list.
+                    </p>
+                  ) : null}
+                </div>
               ) : (
                 <Select value={venuePreset} onValueChange={(v) => v && setVenuePreset(v)}>
                   <SelectTrigger id="wizard-venue" className="w-full">
-                    <SelectValue placeholder="Select ground / venue" />
+                    <SelectValue placeholder="Select saved venue" />
                   </SelectTrigger>
                   <SelectContent>
-                    {VENUE_PRESETS.map((venue) => (
+                    {venueOptions.map((venue) => (
                       <SelectItem key={venue} value={venue}>
                         {venue}
                       </SelectItem>
@@ -361,11 +368,11 @@ export function CreateMatchWizardDialog({
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label htmlFor="wizard-date">Match Date</Label>
-                <Input
+                <DatePicker
                   id="wizard-date"
-                  type="date"
                   value={matchDate}
-                  onChange={(e) => setMatchDate(e.target.value)}
+                  onChange={setMatchDate}
+                  placeholder="Select match date"
                 />
               </div>
               <div className="space-y-1.5">

@@ -1,6 +1,6 @@
 {
-  "name": "CreaseIQ",
-  "short_name": "CreaseIQ",
+  "name": "Creaze",
+  "short_name": "Creaze",
   "description": "Mobile-first cricket live scorer and team performance analytics",
   "start_url": "/",
   "display": "standalone",

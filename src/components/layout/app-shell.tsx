@@ -18,6 +18,7 @@ import Link from 'next/link';
 import { useParams, usePathname, useRouter } from 'next/navigation';
 import { type ReactNode, useEffect, useState } from 'react';
 import { BrandLogo } from '@/components/brand-logo';
+import { WorkspaceLoader } from '@/components/layout/workspace-loader';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -37,7 +38,7 @@ import { useTeamsQuery } from '@/hooks/use-teams';
 import { signOut, useSession } from '@/lib/auth-client';
 import { cn } from '@/lib/utils';
 
-const ACTIVE_TEAM_STORAGE_KEY = 'creaseiq.activeTeamId';
+const ACTIVE_TEAM_STORAGE_KEY = 'creaze.activeTeamId';
 
 interface NavItem {
   key: 'teams' | 'roster' | 'events' | 'matches' | 'scorer' | 'analytics' | 'settings';
@@ -423,9 +424,7 @@ export function SharedAppShell({ children }: { children: ReactNode }) {
   if (isPending || !session?.user) {
     return (
       <>
-        <div className="flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">
-          {isPending ? 'Loading workspace...' : 'Redirecting to sign in...'}
-        </div>
+        <WorkspaceLoader label={isPending ? 'Loading workspace...' : 'Redirecting to sign in...'} />
         <div className="hidden" aria-hidden="true">
           {children}
         </div>
@@ -454,7 +453,7 @@ export function SharedAppShell({ children }: { children: ReactNode }) {
               </SheetTrigger>
               <SheetContent side="left" className="w-64 p-0">
                 <SheetHeader className="sr-only">
-                  <SheetTitle>CreaseIQ Navigation</SheetTitle>
+                  <SheetTitle>Creaze Navigation</SheetTitle>
                 </SheetHeader>
                 <SidebarContent onNavigate={() => setMobileOpen(false)} />
               </SheetContent>

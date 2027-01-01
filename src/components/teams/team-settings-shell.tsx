@@ -1,6 +1,6 @@
 'use client';
 
-import { Camera, CheckCircle2, Shield, Trash2 } from 'lucide-react';
+import { Camera, CheckCircle2, MapPin, Plus, Shield, Trash2, X } from 'lucide-react';
 import { type ChangeEvent, useEffect, useRef, useState } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -29,8 +29,11 @@ export function TeamSettingsShell({ teamId }: { teamId: string }) {
 
   const [name, setName] = useState('');
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const [venues, setVenues] = useState<string[]>([]);
+  const [venueInput, setVenueInput] = useState('');
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [savingName, setSavingName] = useState(false);
+  const [savingVenues, setSavingVenues] = useState(false);
   const [removingLogo, setRemovingLogo] = useState(false);
   const [feedback, setFeedback] = useState<{
     type: 'success' | 'error';
@@ -41,6 +44,7 @@ export function TeamSettingsShell({ teamId }: { teamId: string }) {
     if (!team) return;
     setName(team.name);
     setLogoUrl(team.logoUrl);
+    setVenues(team.venues ?? []);
   }, [team]);
 
   useEffect(() => {
@@ -130,6 +134,51 @@ export function TeamSettingsShell({ teamId }: { teamId: string }) {
       });
     } finally {
       setSavingName(false);
+    }
+  };
+
+  const handleAddVenue = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = venueInput.trim();
+    if (trimmed.length < 2) return;
+    if (venues.some((v) => v.toLowerCase() === trimmed.toLowerCase())) {
+      setFeedback({ type: 'error', message: 'This venue is already in your team list.' });
+      return;
+    }
+
+    setFeedback(null);
+    setSavingVenues(true);
+    const nextVenues = [...venues, trimmed];
+    try {
+      await updateTeamMutation.mutateAsync({ venues: nextVenues });
+      setVenues(nextVenues);
+      setVenueInput('');
+      setFeedback({ type: 'success', message: `Added venue "${trimmed}".` });
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        message: err instanceof Error ? err.message : 'Failed to add venue',
+      });
+    } finally {
+      setSavingVenues(false);
+    }
+  };
+
+  const handleRemoveVenue = async (venueToRemove: string) => {
+    setFeedback(null);
+    setSavingVenues(true);
+    const nextVenues = venues.filter((v) => v !== venueToRemove);
+    try {
+      await updateTeamMutation.mutateAsync({ venues: nextVenues });
+      setVenues(nextVenues);
+      setFeedback({ type: 'success', message: `Removed venue "${venueToRemove}".` });
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        message: err instanceof Error ? err.message : 'Failed to remove venue',
+      });
+    } finally {
+      setSavingVenues(false);
     }
   };
 
@@ -293,6 +342,66 @@ export function TeamSettingsShell({ teamId }: { teamId: string }) {
               </Button>
             </div>
           </form>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <MapPin className="h-4 w-4 text-primary" />
+            Team Venues
+          </CardTitle>
+          <CardDescription>
+            Save your club grounds and turf names so coaches can select them when creating a match.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <form onSubmit={handleAddVenue} className="flex flex-col gap-2 sm:flex-row">
+            <Input
+              id="team-venue-input"
+              value={venueInput}
+              onChange={(e) => setVenueInput(e.target.value)}
+              minLength={2}
+              maxLength={80}
+              placeholder="e.g., Azad Maidan Ground 2"
+              className="flex-1"
+            />
+            <Button
+              type="submit"
+              disabled={savingVenues || venueInput.trim().length < 2}
+              className="gap-1.5"
+            >
+              <Plus className="h-4 w-4" />
+              <span>{savingVenues ? 'Saving...' : 'Add Venue'}</span>
+            </Button>
+          </form>
+
+          {venues.length > 0 ? (
+            <div className="flex flex-wrap gap-2">
+              {venues.map((venue) => (
+                <div
+                  key={venue}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground"
+                >
+                  <MapPin className="h-3 w-3 text-primary" />
+                  <span>{venue}</span>
+                  <button
+                    type="button"
+                    disabled={savingVenues}
+                    onClick={() => handleRemoveVenue(venue)}
+                    aria-label={`Remove ${venue}`}
+                    className="ml-1 rounded-full p-0.5 text-muted-foreground transition-colors hover:bg-muted hover:text-destructive"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="rounded-lg border border-dashed border-border bg-muted/30 px-4 py-3 text-xs text-muted-foreground">
+              No custom venues saved yet. Add a ground above to make it available in match setup.
+            </p>
+          )}
         </CardContent>
       </Card>
     </div>

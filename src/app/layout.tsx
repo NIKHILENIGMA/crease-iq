@@ -18,7 +18,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'CreaseIQ — Cricket Performance Tracker & Live Scorer',
+  title: 'Creaze — Cricket Performance Tracker & Live Scorer',
   description:
     'Mobile-first live ball-by-ball cricket scorer, matchday scoreboard, and role-restricted coaching analytics.',
   manifest: '/manifest.webmanifest',
