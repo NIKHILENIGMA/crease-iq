@@ -79,5 +79,6 @@ export function handleRouteError(error: unknown): NextResponse<ApiErrorEnvelope>
   if (error instanceof AppError) {
     return errorResponse(error.code, error.message, error.status, error.details);
   }
+  console.error('[API Internal Error]', error);
   return errorResponse('INTERNAL_ERROR', 'An unexpected error occurred', 500);
 }
