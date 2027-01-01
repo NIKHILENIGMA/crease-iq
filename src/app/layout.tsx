@@ -21,6 +21,11 @@ export const metadata: Metadata = {
   title: 'CreaseIQ — Cricket Performance Tracker & Live Scorer',
   description:
     'Mobile-first live ball-by-ball cricket scorer, matchday scoreboard, and role-restricted coaching analytics.',
+  manifest: '/manifest.webmanifest',
+  icons: {
+    icon: '/brand/icon-192.svg',
+    apple: '/brand/icon-512.svg',
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {

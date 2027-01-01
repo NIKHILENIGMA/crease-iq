@@ -5,8 +5,11 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { type FormEvent, Suspense, useState } from 'react';
 import { AuthSplitShell } from '@/components/auth/auth-split-shell';
+import { PasswordInput } from '@/components/auth/password-input';
+import { BrandLogo } from '@/components/brand-logo';
 import { Button } from '@/components/ui/button';
 import { signIn } from '@/lib/auth-client';
+import { emailSchema, loginSchema } from '@/lib/validators/auth';
 
 function LoginPreviewCard() {
   return (
@@ -41,16 +44,55 @@ function LoginForm() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+
+  const isEmailValid = emailSchema.safeParse(email).success;
+
+  function handleEmailChange(value: string) {
+    setEmail(value);
+    if (fieldErrors.email) {
+      const check = emailSchema.safeParse(value);
+      setFieldErrors((prev) => ({
+        ...prev,
+        email: check.success ? undefined : check.error.issues[0]?.message,
+      }));
+    }
+  }
+
+  function handlePasswordChange(value: string) {
+    setPassword(value);
+    if (fieldErrors.password) {
+      setFieldErrors((prev) => ({
+        ...prev,
+        password: value.length > 0 ? undefined : 'Password is required',
+      }));
+    }
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
-    setPending(true);
 
+    const parsed = loginSchema.safeParse({ email, password });
+    if (!parsed.success) {
+      const nextErrors: { email?: string; password?: string } = {};
+      for (const issue of parsed.error.issues) {
+        const key = issue.path[0];
+        if (key === 'email' && !nextErrors.email) nextErrors.email = issue.message;
+        if (key === 'password' && !nextErrors.password) nextErrors.password = issue.message;
+      }
+      setFieldErrors(nextErrors);
+      return;
+    }
+
+    setPending(true);
     try {
-      const result = await signIn.email({ email, password });
+      const result = await signIn.email({
+        email: parsed.data.email,
+        password: parsed.data.password,
+      });
       if (result.error) {
         setError(result.error.message ?? 'Invalid email or password');
         return;
@@ -70,12 +112,17 @@ function LoginForm() {
       subtitle="Sign in to score live matches, manage your squad, and inspect phase-wise telemetry."
       previewCard={<LoginPreviewCard />}
     >
-      <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground">
-        Sign in to CreaseIQ
-      </h1>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Access your teams, live scoreboards, and match analytics.
-      </p>
+      <div className="flex items-center gap-3">
+        <BrandLogo variant="icon" className="h-9 w-9 rounded-lg" />
+        <div>
+          <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground">
+            Sign in
+          </h1>
+          <p className="text-xs text-muted-foreground">
+            Access your teams, live scoreboards, and match analytics.
+          </p>
+        </div>
+      </div>
 
       {error ? (
         <div
@@ -86,7 +133,7 @@ function LoginForm() {
         </div>
       ) : null}
 
-      <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
         <div className="space-y-1.5">
           <label htmlFor="email" className="text-sm font-medium text-foreground">
             Email
@@ -94,42 +141,55 @@ function LoginForm() {
           <input
             id="email"
             type="email"
-            required
             autoComplete="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none transition-shadow focus:ring-2 focus:ring-ring"
+            onChange={(e) => handleEmailChange(e.target.value)}
+            className={`w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none transition-shadow focus:ring-2 focus:ring-ring ${
+              fieldErrors.email ? 'border-destructive focus:ring-destructive/40' : 'border-input'
+            }`}
             placeholder="coach@club.com"
           />
+          {fieldErrors.email ? (
+            <p className="text-xs text-destructive">{fieldErrors.email}</p>
+          ) : !isEmailValid ? (
+            <p className="text-xs text-muted-foreground">
+              Enter a valid email address to continue.
+            </p>
+          ) : null}
         </div>
 
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between">
-            <label htmlFor="password" className="text-sm font-medium text-foreground">
-              Password
-            </label>
-            <Link
-              href="/forgot-password"
-              className="text-xs font-medium text-primary hover:underline"
-            >
-              Forgot password?
-            </Link>
-          </div>
-          <input
-            id="password"
-            type="password"
-            required
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none transition-shadow focus:ring-2 focus:ring-ring"
-            placeholder="••••••••"
-          />
-        </div>
+        {isEmailValid ? (
+          <>
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <label htmlFor="password" className="text-sm font-medium text-foreground">
+                  Password
+                </label>
+                <Link
+                  href="/forgot-password"
+                  className="text-xs font-medium text-primary hover:underline"
+                >
+                  Forgot password?
+                </Link>
+              </div>
+              <PasswordInput
+                id="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => handlePasswordChange(e.target.value)}
+                hasError={Boolean(fieldErrors.password)}
+                placeholder="••••••••"
+              />
+              {fieldErrors.password ? (
+                <p className="text-xs text-destructive">{fieldErrors.password}</p>
+              ) : null}
+            </div>
 
-        <Button type="submit" className="w-full" disabled={pending}>
-          {pending ? 'Signing in...' : 'Sign in'}
-        </Button>
+            <Button type="submit" className="w-full" disabled={pending}>
+              {pending ? 'Signing in...' : 'Sign in'}
+            </Button>
+          </>
+        ) : null}
       </form>
 
       <p className="mt-6 text-center text-sm text-muted-foreground">

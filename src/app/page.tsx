@@ -11,7 +11,6 @@ import {
   Lock,
   LogOut,
   Settings,
-  Shield,
   Smartphone,
   Sparkles,
   Users,
@@ -20,6 +19,7 @@ import {
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { BrandLogo } from '@/components/brand-logo';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -96,18 +96,8 @@ export default function HomePage() {
       {/* Transparent Floating Navbar */}
       <header className="relative z-30 bg-transparent">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
-          <Link href="/" className="flex min-w-0 items-center gap-2 sm:gap-2.5">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs sm:h-9 sm:w-9">
-              <Shield className="h-4 w-4" />
-            </div>
-            <div className="min-w-0 leading-tight">
-              <span className="font-heading text-base font-bold tracking-tight text-foreground sm:text-lg">
-                CreaseIQ
-              </span>
-              <p className="hidden font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground sm:block">
-                Matchday Ops
-              </p>
-            </div>
+          <Link href="/" className="flex min-w-0 items-center">
+            <BrandLogo variant="responsive" />
           </Link>
 
           <nav className="hidden items-center gap-7 text-sm font-medium text-muted-foreground md:flex">
@@ -919,8 +909,8 @@ export default function HomePage() {
       {/* Minimal Single-Row Footer */}
       <footer className="border-t border-border bg-card py-6">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 text-xs text-muted-foreground sm:flex-row sm:px-6">
-          <div className="flex items-center gap-2">
-            <span className="font-heading font-semibold text-foreground">CreaseIQ</span>
+          <div className="flex items-center gap-2.5">
+            <BrandLogo variant="responsive" className="lg:h-7" />
             <span>• Cricket Performance Tracker &amp; Live Scorer</span>
           </div>
           <div className="flex items-center gap-5">

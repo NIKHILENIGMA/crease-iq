@@ -5,8 +5,13 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { type FormEvent, Suspense, useState } from 'react';
 import { AuthSplitShell } from '@/components/auth/auth-split-shell';
+import { PasswordInput } from '@/components/auth/password-input';
+import { BrandLogo } from '@/components/brand-logo';
 import { Button } from '@/components/ui/button';
 import { signUp } from '@/lib/auth-client';
+import { type SignupInput, signupSchema } from '@/lib/validators/auth';
+
+type SignupErrors = Partial<Record<keyof SignupInput, string>>;
 
 function SignupPreviewCard() {
   return (
@@ -43,19 +48,55 @@ function SignupForm() {
   const searchParams = useSearchParams();
   const nextPath = searchParams.get('next') ?? '/teams';
 
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [values, setValues] = useState<SignupInput>({
+    firstName: '',
+    lastName: '',
+    email: '',
+    password: '',
+  });
+  const [fieldErrors, setFieldErrors] = useState<SignupErrors>({});
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+
+  function updateField<K extends keyof SignupInput>(field: K, value: SignupInput[K]) {
+    const nextValues = { ...values, [field]: value };
+    setValues(nextValues);
+
+    if (fieldErrors[field]) {
+      const singleFieldSchema = signupSchema.shape[field];
+      const check = singleFieldSchema.safeParse(value);
+      setFieldErrors((prev) => ({
+        ...prev,
+        [field]: check.success ? undefined : check.error.issues[0]?.message,
+      }));
+    }
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
-    setPending(true);
 
+    const parsed = signupSchema.safeParse(values);
+    if (!parsed.success) {
+      const nextErrors: SignupErrors = {};
+      for (const issue of parsed.error.issues) {
+        const key = issue.path[0] as keyof SignupInput;
+        if (key && !nextErrors[key]) {
+          nextErrors[key] = issue.message;
+        }
+      }
+      setFieldErrors(nextErrors);
+      return;
+    }
+
+    setPending(true);
     try {
-      const result = await signUp.email({ name, email, password });
+      const fullName = `${parsed.data.firstName} ${parsed.data.lastName}`.trim();
+      const result = await signUp.email({
+        name: fullName,
+        email: parsed.data.email,
+        password: parsed.data.password,
+      });
       if (result.error) {
         setError(result.error.message ?? 'Could not create account');
         return;
@@ -75,12 +116,17 @@ function SignupForm() {
       subtitle="Create your account to launch a team or claim your pre-scored match history."
       previewCard={<SignupPreviewCard />}
     >
-      <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground">
-        Create your account
-      </h1>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Set up your coach profile or join an existing cricket squad.
-      </p>
+      <div className="flex items-center gap-3">
+        <BrandLogo variant="icon" className="h-9 w-9 rounded-lg" />
+        <div>
+          <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground">
+            Create your account
+          </h1>
+          <p className="text-xs text-muted-foreground">
+            Set up your coach profile or join an existing cricket squad.
+          </p>
+        </div>
+      </div>
 
       {error ? (
         <div
@@ -91,21 +137,51 @@ function SignupForm() {
         </div>
       ) : null}
 
-      <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-        <div className="space-y-1.5">
-          <label htmlFor="name" className="text-sm font-medium text-foreground">
-            Full name
-          </label>
-          <input
-            id="name"
-            type="text"
-            required
-            minLength={2}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none transition-shadow focus:ring-2 focus:ring-ring"
-            placeholder="Rahul Dravid"
-          />
+      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <label htmlFor="firstName" className="text-sm font-medium text-foreground">
+              First name
+            </label>
+            <input
+              id="firstName"
+              type="text"
+              autoComplete="given-name"
+              value={values.firstName}
+              onChange={(e) => updateField('firstName', e.target.value)}
+              className={`w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none transition-shadow focus:ring-2 focus:ring-ring ${
+                fieldErrors.firstName
+                  ? 'border-destructive focus:ring-destructive/40'
+                  : 'border-input'
+              }`}
+              placeholder="Rahul"
+            />
+            {fieldErrors.firstName ? (
+              <p className="text-xs text-destructive">{fieldErrors.firstName}</p>
+            ) : null}
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="lastName" className="text-sm font-medium text-foreground">
+              Last name
+            </label>
+            <input
+              id="lastName"
+              type="text"
+              autoComplete="family-name"
+              value={values.lastName}
+              onChange={(e) => updateField('lastName', e.target.value)}
+              className={`w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none transition-shadow focus:ring-2 focus:ring-ring ${
+                fieldErrors.lastName
+                  ? 'border-destructive focus:ring-destructive/40'
+                  : 'border-input'
+              }`}
+              placeholder="Dravid"
+            />
+            {fieldErrors.lastName ? (
+              <p className="text-xs text-destructive">{fieldErrors.lastName}</p>
+            ) : null}
+          </div>
         </div>
 
         <div className="space-y-1.5">
@@ -115,30 +191,38 @@ function SignupForm() {
           <input
             id="email"
             type="email"
-            required
             autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none transition-shadow focus:ring-2 focus:ring-ring"
+            value={values.email}
+            onChange={(e) => updateField('email', e.target.value)}
+            className={`w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none transition-shadow focus:ring-2 focus:ring-ring ${
+              fieldErrors.email ? 'border-destructive focus:ring-destructive/40' : 'border-input'
+            }`}
             placeholder="rahul@club.com"
           />
+          {fieldErrors.email ? (
+            <p className="text-xs text-destructive">{fieldErrors.email}</p>
+          ) : null}
         </div>
 
         <div className="space-y-1.5">
           <label htmlFor="password" className="text-sm font-medium text-foreground">
             Password
           </label>
-          <input
+          <PasswordInput
             id="password"
-            type="password"
-            required
-            minLength={8}
             autoComplete="new-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none transition-shadow focus:ring-2 focus:ring-ring"
+            value={values.password}
+            onChange={(e) => updateField('password', e.target.value)}
+            hasError={Boolean(fieldErrors.password)}
             placeholder="At least 8 characters"
           />
+          {fieldErrors.password ? (
+            <p className="text-xs text-destructive">{fieldErrors.password}</p>
+          ) : (
+            <p className="text-xs text-muted-foreground">
+              8+ chars with uppercase, lowercase, number, and special character (no ^, (, )).
+            </p>
+          )}
         </div>
 
         <Button type="submit" className="w-full" disabled={pending}>
